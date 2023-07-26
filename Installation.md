@@ -1,5 +1,3 @@
-# Installation
-
 ## .NET CLI
 
 ```shell
