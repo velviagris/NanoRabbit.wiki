@@ -8,9 +8,9 @@ Welcome to NanoRabbit Wiki, check the catalogs below!
 
 ## Catalogs
 
-1. Installation
-2. QuickStart
-3. Register Connection(s)
-4. Create Producer(s)
-5. Create Consumer(s)
-6. DependencyInjection
+1. [Installation](https://github.com/cgcel/NanoRabbit/wiki/Installation)
+2. [QuickStart](https://github.com/cgcel/NanoRabbit/wiki/QuickStart)
+3. [Connection](https://github.com/cgcel/NanoRabbit/wiki/Connection)
+4. [Producer](https://github.com/cgcel/NanoRabbit/wiki/Producer)
+5. [Consumer](https://github.com/cgcel/NanoRabbit/wiki/Consumer)
+6. [DependencyInjection](https://github.com/cgcel/NanoRabbit/wiki/DependencyInjection)
