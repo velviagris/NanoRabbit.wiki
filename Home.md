@@ -4,15 +4,11 @@
   - [Before All](#before-all)
   - [Tutorials](#tutorials)
 
----
-
 ## Before All
 
 Welcome to NanoRabbit Wiki, check the catalogs below!
 
 **NanoRabbit doesn't have a plan to support the RabbitMQ management API, so please create all the vhosts, exchanges, queues and configure all of them manually.**
-
----
 
 ## Tutorials
 

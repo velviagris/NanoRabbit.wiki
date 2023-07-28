@@ -7,13 +7,9 @@
   - [Simple Publish](#simple-publish)
   - [Receive messages](#receive-messages)
 
----
-
 ## Note
 
 **NanoRabbit** is designed as a library depends on **NAMING** Connections, Producers, Consumers. So it's important to set a **UNIQUE NAME** for each Connections, Producers, Consumers.
-
----
 
 ## How to use
 

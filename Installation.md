@@ -5,8 +5,6 @@
 - [Package Manager Console](#package-manager-console)
 - [Local Install](#local-install)
 
----
-
 ## .NET CLI
 
 ```shell
@@ -15,8 +13,6 @@ dotnet add package NanoRabbit --version {version}
 
 See [nuget.org](https://www.nuget.org/packages/NanoRabbit) to learn more.
 
----
-
 ## Package Manager Console
 
 ```shell
@@ -24,8 +20,6 @@ Install-Package NanoRabbit
 ```
 
 More details at [Microsoft Nuget Document](https://learn.microsoft.com/en-us/nuget/quickstart/install-and-use-a-package-in-visual-studio#package-manager-console)
-
----
 
 ## Local Install
 

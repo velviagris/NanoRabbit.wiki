@@ -9,24 +9,17 @@
     - [ConnectUri](#connecturi)
   - [Register a Connection](#register-a-connection)
     - [Using ConnectConfig](#using-connectconfig)
-    - [Using ConnectUri](#using-connecturi)
       - [Note](#note)
     - [Register Multiple Connections](#register-multiple-connections)
-  - [Recommended](#recommended)
-
----
+  - [Recommend](#recommend)
 
 ## Description
 
 To use NanoRabbit, you should register a RabbitMQ Connection, then publish or receive messages is available.
 
----
-
 ## Before Use
 
 > NanoRabbit is a Simple .NET API of RabbitMQ, which is not including the management API of RabbitMQ, so you should deploy your own RabbitMQ and configure all the Users, Virtual Hosts, Exchanges, Queues before you start using NanoRabbit.
-
----
 
 ## Classes Definition
 
@@ -39,25 +32,25 @@ Connecting to RabbitMQ, use `ConnectConfig` or `ConnectUri`.
 Namespace: `NanoRabbit.Connection`
 
 ```csharp
-    public class ConnectOptions
+public class ConnectOptions
+{
+    /// <summary>
+    /// Create a new RabbitMQ Connection.
+    /// </summary>
+    /// <param name="connectionName"></param>
+    /// <param name="config"></param>
+    public ConnectOptions([Required] string connectionName, Action<ConnectOptions> config)
     {
-        /// <summary>
-        /// Create a new RabbitMQ Connection.
-        /// </summary>
-        /// <param name="connectionName"></param>
-        /// <param name="config"></param>
-        public ConnectOptions([Required] string connectionName, Action<ConnectOptions> config)
-        {
-            ConnectionName = connectionName;
-            config(this);
-        }
-
-        public string ConnectionName { get; set; }
-        public ConnectConfig? ConnectConfig { get; set; }
-        public ConnectUri? ConnectUri { get; set; }
-        public List<ProducerConfig>? ProducerConfigs { get; set; }
-        public List<ConsumerConfig>? ConsumerConfigs { get; set; }
+        ConnectionName = connectionName;
+        config(this);
     }
+
+    public string ConnectionName { get; set; }
+    public ConnectConfig? ConnectConfig { get; set; }
+    public ConnectUri? ConnectUri { get; set; }
+    public List<ProducerConfig>? ProducerConfigs { get; set; }
+    public List<ConsumerConfig>? ConsumerConfigs { get; set; }
+}
 ```
 
 ### ConnectConfig
@@ -65,38 +58,18 @@ Namespace: `NanoRabbit.Connection`
 Namespace: `NanoRabbit.Connection`
 
 ```csharp
-    public class ConnectConfig
+public class ConnectConfig
+{
+    public ConnectConfig(Action<ConnectConfig> config)
     {
-        /// <summary>
-        /// Connection configuration.
-        /// </summary>
-        /// <param name="config"></param>
-        public ConnectConfig(Action<ConnectConfig> config)
-        {
-            config(this);
-        }
-
-        /// <summary>
-        /// RabbitMQ HostName, default: localhost
-        /// </summary>
-        public string HostName { get; set; } = "localhost";
-        /// <summary>
-        /// RabbitMQ AmqpTcpEndpoint port, default: 5672
-        /// </summary>
-        public int Port { get; set; } = 5672;
-        /// <summary>
-        /// RabbitMQ UserName, default: guest
-        /// </summary>
-        public string UserName { get; set; } = "guest";
-        /// <summary>
-        /// RabbitMQ Password, default: guest
-        /// </summary>
-        public string Password { get; set; } = "guest";
-        /// <summary>
-        /// RabbitMQ VirtualHost, default: "/"
-        /// </summary>
-        public string VirtualHost { get; set; } = "/";
+        config(this);
     }
+    public string HostName { get; set; } = "localhost";
+    public int Port { get; set; } = 5672;
+    public string UserName { get; set; } = "guest";
+    public string Password { get; set; } = "guest";
+    public string VirtualHost { get; set; } = "/";
+}
 ```
 
 ### ConnectUri
@@ -104,21 +77,15 @@ Namespace: `NanoRabbit.Connection`
 Namespace: `NanoRabbit.Connection`
 
 ```csharp
-    public class ConnectUri
+public class ConnectUri
+{
+    public ConnectUri(string connectionString)
     {
-        public ConnectUri(string connectionString)
-        {
-            ConnectionString = connectionString;
-        }
-
-        /// <summary>
-        /// Amqp connect Uri
-        /// </summary>
-        public string ConnectionString { get; set; } = "amqp://guest:guest@localhost:5672/";
+        ConnectionString = connectionString;
     }
+    public string ConnectionString { get; set; } = "amqp://guest:guest@localhost:5672/";
+}
 ```
-
----
 
 ## Register a Connection
 
@@ -149,8 +116,6 @@ pool.RegisterConnection(new ConnectOptions("Connection1", option =>
     //     // ...
     // };
 }));
-
-```
 
 ### Using ConnectUri
 
@@ -211,8 +176,6 @@ pool.RegisterConnection(new ConnectOptions("Connection2", option =>
 }));
 ```
 
----
-
-## Recommended
+## Recommend
 
 [RabbitPool DependencyInjection](https://github.com/cgcel/NanoRabbit/wiki/DependencyInjection#RabbitPool-DependencyInjection)
