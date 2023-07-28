@@ -3,7 +3,7 @@
 - [Catalog](#catalog)
   - [Before Use](#before-use)
   - [Description](#description)
-  - [Classed Definition](#classed-definition)
+  - [Classes Definition](#classes-definition)
     - [ConnectOptions](#connectoptions)
     - [ProducerConfig](#producerconfig)
   - [Producer Configuring](#producer-configuring)
@@ -19,14 +19,14 @@
 
 ## Before Use
 
-> Make sure you have registered one or more RabbitMQ Connection by creating a [RabbitPool](https://github.com/cgcel/NanoRabbit/wiki/Connection) or injecting [IRabbitPool](https://github.com/cgcel/NanoRabbit/wiki/DependencyInjection)
+> Make sure you have registered one or more RabbitMQ Connection by creating a [RabbitPool](https://github.com/cgcel/NanoRabbit/wiki/Connection) or injecting [IRabbitPool](https://github.com/cgcel/NanoRabbit/wiki/DependencyInjection#RabbitPool-DependencyInjection)
 
 ## Description
 
 To publish messages, you should configure the producer by adding `ProducerConfig` in `RabbitPool`. Then using `BasicPublish()` of [RabbitMQ.Client](https://github.com/rabbitmq/rabbitmq-dotnet-client) as `SimplePublish()`
  or create a Custom Producer to publish message is available.
 
-## Classed Definition
+## Classes Definition
 
 ### ConnectOptions
 
@@ -115,7 +115,7 @@ pool.RegisterConnection(new ConnectOptions("Connection1", option =>
 }));
 ```
 
-As the configuration above, the ProducerConfig declare the parameters of Exchange and Queue, that means each ProducerConfig defines one publish route from Exchange to Queue.If you require more publishing route, [configure multiple ProducerConfig](#multiple-producer-configuration).
+As the configuration above, the ProducerConfig declare the parameters of Exchange and Queue, that means each ProducerConfig defines one publish route from Exchange to Queue. If you require more publishing route, [configure multiple ProducerConfig](#multiple-producer-configuration).
 
 ### Multiple Producer Configuration
 
