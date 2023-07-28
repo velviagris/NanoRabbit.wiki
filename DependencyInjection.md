@@ -5,8 +5,8 @@
   - [Before Use](#before-use)
   - [Injection Extensions](#injection-extensions)
     - [(Required) IRabbitPool DependencyInjection](#required-irabbitpool-dependencyinjection)
-      - [Add multiple connections in RabbitPool](#add-multiple-connections-in-rabbitpool)
-      - [Add single connection in RabbitPool](#add-single-connection-in-rabbitpool)
+      - [Add single connections in RabbitPool](#add-single-connections-in-rabbitpool)
+      - [Add multiple connection in RabbitPool](#add-multiple-connection-in-rabbitpool)
     - [(Optional) RabbitProducer DependencyInjection](#optional-rabbitproducer-dependencyinjection)
     - [(Optional) RabbitConsumer DependencyInjection](#optional-rabbitconsumer-dependencyinjection)
 
@@ -30,7 +30,7 @@ The only thing you need to do is inject NanoRabbit in Program.cs follow the belo
 
 We must inject the IRabbitPool including the `ConnectOptions` (`ConnectConfig` / `ConnectUri`, `List<ProducerConfig>`, `List<ConsumerConfig>`)
 
-#### Add multiple connections in RabbitPool
+#### Add single connections in RabbitPool
 
 Follow the code below to inject `IRabbitPool`:
 
@@ -69,7 +69,7 @@ builder.Services.AddRabbitPool(c =>
 });
 ```
 
-#### Add single connection in RabbitPool
+#### Add multiple connection in RabbitPool
 
 Follow the code below to inject `IRabbitPool`:
 
