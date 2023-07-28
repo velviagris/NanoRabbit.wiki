@@ -1,10 +1,20 @@
+# Catalog
+
+- [Catalog](#catalog)
+  - [Before All](#before-all)
+  - [Tutorials](#tutorials)
+
+---
+
 ## Before All
 
 Welcome to NanoRabbit Wiki, check the catalogs below!
 
 **NanoRabbit doesn't have a plan to support the RabbitMQ management API, so please create all the vhosts, exchanges, queues and configure all of them manually.**
 
-## Catalogs
+---
+
+## Tutorials
 
 1. [Installation](https://github.com/cgcel/NanoRabbit/wiki/Installation)
 2. [QuickStart](https://github.com/cgcel/NanoRabbit/wiki/QuickStart)

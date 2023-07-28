@@ -1,6 +1,19 @@
-## Notifitions
+## Catalog
 
-NanoRabbit is designed as a library depends on **NAMING** Connections, Producers, Consumers. So it's important to set a **UNIQUE NAME** for each Connections, Producers, Consumers.
+- [Catalog](#catalog)
+- [Note](#note)
+- [How to use](#how-to-use)
+  - [Register a Connection](#register-a-connection)
+  - [Simple Publish](#simple-publish)
+  - [Receive messages](#receive-messages)
+
+---
+
+## Note
+
+**NanoRabbit** is designed as a library depends on **NAMING** Connections, Producers, Consumers. So it's important to set a **UNIQUE NAME** for each Connections, Producers, Consumers.
+
+---
 
 ## How to use
 
@@ -57,7 +70,7 @@ await Task.Run(async () =>
 
 ### Receive messages
 
-Instantiate a consumer in Program.cs:
+Instantiate a `RabbitConsumer` in Program.cs:
 
 ```csharp
 var consumer = new BasicConsumer("Connection1", "DataBasicQueueConsumer", pool);
@@ -72,7 +85,7 @@ await Task.Run(async () =>
 });
 ```
 
-Create your own consumer, for example: BasicConsumer.cs:
+Create your own consumer, override the `MessageHandler`, for example: BasicConsumer.cs:
 
 ```csharp
 public class BasicConsumer : RabbitConsumer<string>
