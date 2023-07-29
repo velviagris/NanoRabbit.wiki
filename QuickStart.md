@@ -1,11 +1,12 @@
-## Catalog
+# Catalog
 
 - [Catalog](#catalog)
-- [Note](#note)
-- [How to use](#how-to-use)
-  - [Register a Connection](#register-a-connection)
-  - [Simple Publish](#simple-publish)
-  - [Receive messages](#receive-messages)
+  - [Note](#note)
+  - [How to use](#how-to-use)
+    - [Register a Connection](#register-a-connection)
+    - [Simple Publish](#simple-publish)
+    - [Receive messages](#receive-messages)
+  - [Recommend](#recommend)
 
 ## Note
 
@@ -102,3 +103,7 @@ public class BasicConsumer : RabbitConsumer<string>
     }
 }
 ```
+
+## Recommend
+
+- [Connection](https://github.com/cgcel/NanoRabbit/wiki/Connection)

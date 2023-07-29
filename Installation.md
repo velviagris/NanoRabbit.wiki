@@ -7,6 +7,7 @@
       - [Local Install](#local-install)
     - [.NET CLI](#net-cli)
     - [Package Manager Console](#package-manager-console)
+  - [Recommend](#recommend)
 
 ## Installation Methods
 
@@ -42,3 +43,7 @@ Install-Package NanoRabbit
 ```
 
 More details at [Microsoft Nuget Document](https://learn.microsoft.com/en-us/nuget/quickstart/install-and-use-a-package-in-visual-studio#package-manager-console)
+
+## Recommend
+
+- [QuickStart](https://github.com/cgcel/NanoRabbit/wiki/QuickStart)

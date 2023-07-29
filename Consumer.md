@@ -216,4 +216,4 @@ await Task.Run(async () =>
 
 ## Recommend
 
-[RabbitConsumer DependencyInjection](https://github.com/cgcel/NanoRabbit/wiki/DependencyInjection#optional-rabbitconsumer-dependencyinjection)
+- [RabbitConsumer DependencyInjection](https://github.com/cgcel/NanoRabbit/wiki/DependencyInjection#optional-rabbitconsumer-dependencyinjection)

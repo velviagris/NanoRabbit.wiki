@@ -9,6 +9,7 @@
       - [Add multiple connection in RabbitPool](#add-multiple-connection-in-rabbitpool)
     - [(Optional) RabbitProducer DependencyInjection](#optional-rabbitproducer-dependencyinjection)
     - [(Optional) RabbitConsumer DependencyInjection](#optional-rabbitconsumer-dependencyinjection)
+  - [Recommend](#recommend)
 
 ## Description
 
@@ -186,3 +187,7 @@ builder.Services.AddHostedService<PublishService>();
 ```csharp
 builder.Services.AddConsumer<BasicConsumer, string>("Connection1", "DataBasicQueueConsumer");
 ```
+
+## Recommend
+
+- [Connection](https://github.com/cgcel/NanoRabbit/wiki/Connection)

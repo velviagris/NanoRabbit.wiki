@@ -178,4 +178,5 @@ pool.RegisterConnection(new ConnectOptions("Connection2", option =>
 
 ## Recommend
 
-[IRabbitPool DependencyInjection](https://github.com/cgcel/NanoRabbit/wiki/DependencyInjection#required-irabbitpool-dependencyinjection)
+- [Producer](https://github.com/cgcel/NanoRabbit/wiki/Producer)
+- [IRabbitPool DependencyInjection](https://github.com/cgcel/NanoRabbit/wiki/DependencyInjection#required-irabbitpool-dependencyinjection)
