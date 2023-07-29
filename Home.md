@@ -20,12 +20,24 @@ Welcome to NanoRabbit Wiki, check the catalogs below!
 
 ### 1. [Installation](https://github.com/cgcel/NanoRabbit/wiki/Installation)
 
+Shows how to add the NanoRabbit to your .NET project.
+
 ### 2. [QuickStart](https://github.com/cgcel/NanoRabbit/wiki/QuickStart)
+
+A QuickStart of NanoRabbit Usage.
 
 ### 3. [Connection](https://github.com/cgcel/NanoRabbit/wiki/Connection)
 
+Instroduce more details about create a RabbitMQ Connection by using NanoRabbit.
+
 ### 4. [Producer](https://github.com/cgcel/NanoRabbit/wiki/Producer)
+
+Instroduce more details about publishing messages to RabbitMQ by using NanoRabbit.
 
 ### 5. [Consumer](https://github.com/cgcel/NanoRabbit/wiki/Consumer)
 
+Instroduce more details about receiving messages from RabbitMQ by using NanoRabbit.
+
 ### 6. [DependencyInjection](https://github.com/cgcel/NanoRabbit/wiki/DependencyInjection)
+
+Instroduce more details about NanoRabbit Dependency Injection.
