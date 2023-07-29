@@ -13,6 +13,12 @@
 
 ## How to use
 
+Follow these steps to start using NanoRabbit:
+
+1. Register a Connection
+2. Setup Custom Producer
+3. Setup Custom Consumer
+
 ### Register a Connection
 
 Register a RabbitMQ Connection by instantiating `RabbitPool`, and configure the producer and consumer.
