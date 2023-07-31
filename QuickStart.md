@@ -5,7 +5,7 @@
   - [How to use](#how-to-use)
     - [Register a Connection](#register-a-connection)
     - [Simple Publish](#simple-publish)
-    - [Receive messages](#receive-messages)
+    - [Simple Consume](#simple-consume)
   - [Recommend](#recommend)
 
 ## Note
@@ -25,7 +25,7 @@ Follow these steps to start using NanoRabbit:
 Register a RabbitMQ Connection by instantiating `RabbitPool`, and configure the producer and consumer.
 
 ```csharp
-var pool = new RabbitPool();
+var pool = new RabbitPool(config => { config.EnableLogging = true; });
 pool.RegisterConnection(new ConnectOptions("Connection1", option =>
 {
     option.ConnectConfig = new(config =>
@@ -34,23 +34,20 @@ pool.RegisterConnection(new ConnectOptions("Connection1", option =>
         config.Port = 5672;
         config.UserName = "admin";
         config.Password = "admin";
-        config.VirtualHost = "DATA";
+        config.VirtualHost = "FooHost";
     });
     option.ProducerConfigs = new List<ProducerConfig>
     {
-        new ProducerConfig("DataBasicQueueProducer", c =>
+        new ProducerConfig("FooFirstQueueProducer", c =>
         {
-            c.ExchangeName = "BASIC.TOPIC";
-            c.RoutingKey = "BASIC.KEY";
+            c.ExchangeName = "FooTopic";
+            c.RoutingKey = "FooFirstKey";
             c.Type = ExchangeType.Topic;
         })
     };
     option.ConsumerConfigs = new List<ConsumerConfig>
     {
-        new ConsumerConfig("DataBasicQueueConsumer", c =>
-        {
-            c.QueueName = "BASIC_QUEUE";
-        })
+        new ConsumerConfig("FooFirstQueueConsumer", c => { c.QueueName = "FooFirstQueue"; })
     };
 }));
 ```
@@ -60,49 +57,38 @@ pool.RegisterConnection(new ConnectOptions("Connection1", option =>
 After registering the `RabbitPool`, you can simply publish a message by calling `SimplePublish<T>()`.
 
 ```csharp
-await Task.Run(async () =>
+var publishThread = new Thread(() =>
 {
     while (true)
     {
-        pool.SimplePublish<string>("Connection1", "DataBasicQueueProducer", "Hello from SimplePublish<T>()!");
+        pool.SimplePublish<string>("Connection1", "FooFirstQueueProducer", "Hello from SimplePublish<T>()!");
         Console.WriteLine("Sent to RabbitMQ");
-        await Task.Delay(1000);
+        Thread.Sleep(1000);
     }
 });
+publishThread.Start();
 ```
 
-### Receive messages
+There is also a easy-to-use `RabbitProducer`, which used to publish messages without `ConnectionName` and `ProducerConfig`, for more, read [Wiki](https://github.com/cgcel/NanoRabbit/wiki/Producer).
 
-Instantiate a `RabbitConsumer` in Program.cs:
+### Simple Consume
+
+After registering the `RabbitPool`, you can simply consume a message by calling `SimpleConsume<T>()`.
 
 ```csharp
-var consumer = new BasicConsumer("Connection1", "DataBasicQueueConsumer", pool);
-await Task.Run(async () =>
+var consumeThread = new Thread(() =>
 {
     while (true)
     {
-        Console.WriteLine("Start receiving...");
-        consumer.Receive();
-        await Task.Delay(1000);
+        pool.SimpleConsume<string>("Connection1", "FooFirstQueueConsumer",
+            msg => { Console.WriteLine($"Received: {msg}"); });
+        Thread.Sleep(1000);
     }
 });
+consumeThread.Start();
 ```
 
-Create your own consumer, override the `MessageHandler`, for example: BasicConsumer.cs:
-
-```csharp
-public class BasicConsumer : RabbitConsumer<string>
-{
-    public BasicConsumer(string connectionName, string consumerName, IRabbitPool pool) : base(connectionName, consumerName, pool)
-    {
-    }
-
-    protected override void MessageHandler(string message)
-    {
-        Console.WriteLine($"Receive: {message}");
-    }
-}
-```
+There is also a easy-to-use `RabbitConsumer`, which used to consume messages without `ConnectionName` and `ProducerConfig`, for more, read [Wiki](https://github.com/cgcel/NanoRabbit/wiki/Consumer).
 
 ## Recommend
 

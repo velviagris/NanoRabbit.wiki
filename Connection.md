@@ -4,6 +4,7 @@
   - [Description](#description)
   - [Before Use](#before-use)
   - [Classes Definition](#classes-definition)
+    - [Global Config](#global-config)
     - [ConnectOptions](#connectoptions)
     - [ConnectConfig](#connectconfig)
     - [ConnectUri](#connecturi)
@@ -26,6 +27,20 @@ To use NanoRabbit, you should register a RabbitMQ Connection, then publish or re
 To create a RabbitMQ Connection, you should build a RabbitPool and configure the parameters of your Custom RabbitMQ.
 
 Connecting to RabbitMQ, use `ConnectConfig` or `ConnectUri`.
+
+### Global Config
+
+When initiating a `RabbitPool`, passing a `GlobalConfig` is required. You are able to set these params below to setup `GlobalConfig`.
+
+| Param | Type | Description |
+| :--: | :--: | :--: |
+| EnableLogging | Bool | Global Logging Toggle, default: true |
+
+For example:
+
+```csharp
+var pool = new RabbitPool(config => { config.EnableLogging = true; });
+```
 
 ### ConnectOptions
 
@@ -105,7 +120,7 @@ pool.RegisterConnection(new ConnectOptions("Connection1", option =>
         config.Port = 5672;
         config.UserName = "admin";
         config.Password = "admin";
-        config.VirtualHost = "DATA";
+        config.VirtualHost = "FooHost";
     });
     // option.ProducerConfigs = new List<ProducerConfig>
     // {
@@ -158,7 +173,7 @@ pool.RegisterConnection(new ConnectOptions("Connection1", option =>
         config.Port = 5672;
         config.UserName = "admin";
         config.Password = "admin";
-        config.VirtualHost = "DATA";
+        config.VirtualHost = "FooHost";
     });
     // option.ProducerConfigs = new List<ProducerConfig>
     // {
@@ -168,7 +183,7 @@ pool.RegisterConnection(new ConnectOptions("Connection1", option =>
 
 pool.RegisterConnection(new ConnectOptions("Connection2", option =>
 {
-    option.ConnectUri = new ConnectUri("amqp://admin:admin@localhost:5672/HOST");
+    option.ConnectUri = new ConnectUri("amqp://admin:admin@localhost:5672/BarHost");
     // option.ProducerConfigs = new List<ProducerConfig>
     // {
     //     // ...

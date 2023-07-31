@@ -9,7 +9,10 @@
   - [Producer Configuring](#producer-configuring)
     - [Single Consumer Configuration](#single-consumer-configuration)
     - [Multiple Consumer Configuration](#multiple-consumer-configuration)
-  - [Create Custom Consumer](#create-custom-consumer)
+  - [Simple Consume Messages](#simple-consume-messages)
+    - [SimplePublish](#simplepublish)
+  - [(Optional) Create Custom Producer](#optional-create-custom-producer)
+  - [(Optional) Create Custom Consumer](#optional-create-custom-consumer)
     - [Custom Consumer Creations](#custom-consumer-creations)
       - [Create Custom Consumers](#create-custom-consumers)
       - [Initiate Custom Consumers](#initiate-custom-consumers)
@@ -96,16 +99,13 @@ pool.RegisterConnection(new ConnectOptions("Connection1", option =>
         config.Port = 5672;
         config.UserName = "admin";
         config.Password = "admin";
-        config.VirtualHost = "DATA";
+        config.VirtualHost = "FooHost";
     });
 
     // Configure one ConsumerConfig
     option.ConsumerConfigs = new List<ConsumerConfig>
     {
-        new ConsumerConfig("DataBasicQueueConsumer", c =>
-        {
-            c.QueueName = "BASIC_QUEUE";
-        })
+        new ConsumerConfig("FooFirstQueueConsumer", c => { c.QueueName = "FooFirstQueue"; })
     };
 }));
 ```
@@ -126,26 +126,37 @@ pool.RegisterConnection(new ConnectOptions("Connection1", option =>
         config.Port = 5672;
         config.UserName = "admin";
         config.Password = "admin";
-        config.VirtualHost = "DATA";
+        config.VirtualHost = "FooHost";
     });
 
     option.ConsumerConfigs = new List<ConsumerConfig>
     {
-        // Configure one ConsumerConfig
-        new ConsumerConfig("FooQueueConsumer", c =>
-        {
-            c.QueueName = "FOO_QUEUE";
-        }),
-        // Configure one ConsumerConfig
-        new ConsumerConfig("BarQueueConsumer", c =>
-        {
-            c.QueueName = "BAR_QUEUE";
-        })
+        // Configure first ConsumerConfig
+        new ConsumerConfig("FooFirstQueueConsumer", c => { c.QueueName = "FooFirstQueue"; }),
+        // Configure second ConsumerConfig
+        new ConsumerConfig("FooSecondQueueConsumer", c => { c.QueueName = "FooSecondQueue"; })
     };
 }));
 ```
 
-## Create Custom Consumer
+## Simple Consume Messages
+
+### SimplePublish
+
+```csharp
+pool.SimpleConsume<string>("Connection1", "FooFirstQueueConsumer",
+    msg => { Console.WriteLine($"Received: {msg}"); });
+```
+
+## (Optional) Create Custom Producer
+
+After Configuring `List<ProducerConfig>`, now it is able to create a Custom Producer by initiate `RabbitProducer`, the Custom Producer will create a `Thread` and a `ConcurrentQueue` to wait for new *wait-to-publish* messages after instantiation.
+
+```csharp
+pool.SimplePublish("Connection1", "FooFirstQueueProducer", "Hello from conn1");
+```
+
+## (Optional) Create Custom Consumer
 
 After Configuring `List<ConsumerConfig>`, now it is able to create a Custom Consumer by initiate `ConsumerConfig`, the Custom Consumer will create a `Thread` to receive incoming messages after instantiation.
 
@@ -155,36 +166,42 @@ After Configuring `List<ConsumerConfig>`, now it is able to create a Custom Cons
 
 First, create your Customized Consumer that inherits from `RabbitConsumer<T>`, for example:
 
-**FooConsumer.cs:**
+**FooFirstQueueConsumer.cs:**
 
 ```csharp
-public class FooConsumer : RabbitConsumer<string>
+public class FooFirstQueueConsumer : RabbitConsumer<string>
 {
-    public FooConsumer(string connectionName, string consumerName, RabbitPool pool) : base(connectionName, consumerName, pool)
+    private readonly ILogger _logger;
+
+    public FooFirstQueueConsumer(string connectionName, string consumerName, IRabbitPool pool, ILogger<RabbitConsumer<string>> logger) : base(connectionName, consumerName, pool, logger)
     {
+        _logger = logger;
     }
 
-    public override void MessageHandler(string message)
+    public override void MessageHandler(object message)
     {
-        Console.WriteLine($"FooConsumer Received: {message}");
+        _logger.LogInformation($"ConsumerLogging: Receive: {message}");
     }
 }
 ```
 
-**BarConsumer.cs:**
+**FooSecondQueueConsumer.cs:**
 
 ```csharp
-public class BarConsumer : RabbitConsumer<string>
-{
-    public BarConsumer(string connectionName, string consumerName, RabbitPool pool) : base(connectionName, consumerName, pool)
+public class FooSecondQueueConsumer : RabbitConsumer<string>
     {
-    }
+        private readonly ILogger _logger;
 
-    public override void MessageHandler(string message)
-    {
-        Console.WriteLine($"BarConsumer Received: {message}");
+        public FooSecondQueueConsumer(string connectionName, string consumerName, IRabbitPool pool, ILogger<RabbitConsumer<string>> logger) : base(connectionName, consumerName, pool, logger)
+        {
+            _logger = logger;
+        }
+
+        public override void MessageHandler(object message)
+        {
+            _logger.LogInformation($"ConsumerLogging: Receive: {message}");
+        }
     }
-}
 ```
 
 As you can see, your Custom Consumer should inherit from `RabbitConsumer<T>`, and override `MessageHandler()` as you wish.
@@ -194,8 +211,8 @@ As you can see, your Custom Consumer should inherit from `RabbitConsumer<T>`, an
 For example, in Program.cs:
 
 ```csharp
-var fooConsumer = new FooConsumer("Connection1", "FooQueueConsumer", pool);
-var barConsumer = new BarConsumer("Connection1", "BarQueueProducer", pool);
+var fooConsumer = new FooConsumer("Connection1", "FooFirstQueueConsumer", pool);
+var barConsumer = new BarConsumer("Connection1", "FooSecondQueueConsumer", pool);
 ```
 
 ### Receive Messages
@@ -203,15 +220,9 @@ var barConsumer = new BarConsumer("Connection1", "BarQueueProducer", pool);
 Once you initiated your Custom Consumer, it will create a Thread to receive messages from subcribing queue.
 
 ```csharp
-await Task.Run(async () =>
-{
-    var consumer = new BasicConsumer("Connection1", "FooQueueConsumer", pool);
-    while (true)
-    {
-        Console.WriteLine("Start receiving...");
-        await Task.Delay(1000);
-    }
-});
+var logger = GlobalLogger.CreateLogger<RabbitConsumer<string>>();
+var consumer = new FooFirstQueueConsumer("Connection1", "FooFirstQueueConsumer", pool, logger);
+consumer.StartSubscribing();
 ```
 
 ## Recommend

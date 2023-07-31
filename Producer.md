@@ -99,16 +99,16 @@ pool.RegisterConnection(new ConnectOptions("Connection1", option =>
         config.Port = 5672;
         config.UserName = "admin";
         config.Password = "admin";
-        config.VirtualHost = "DATA";
+        config.VirtualHost = "FooHost";
     });
 
     // Configure one ProducerConfig
     option.ProducerConfigs = new List<ProducerConfig>
     {
-        new ProducerConfig("DataBasicQueueProducer", c =>
+        new ProducerConfig("FooFirstQueueProducer", c =>
         {
-            c.ExchangeName = "BASIC.TOPIC";
-            c.RoutingKey = "BASIC.KEY";
+            c.ExchangeName = "FooTopic";
+            c.RoutingKey = "FooFirstKey";
             c.Type = ExchangeType.Topic;
         })
     };
@@ -131,23 +131,23 @@ pool.RegisterConnection(new ConnectOptions("Connection1", option =>
         config.Port = 5672;
         config.UserName = "admin";
         config.Password = "admin";
-        config.VirtualHost = "DATA";
+        config.VirtualHost = "FooHost";
     });
 
     option.ProducerConfigs = new List<ProducerConfig>
     {
         // Configure first ProducerConfig
-        new ProducerConfig("DataFooQueueProducer", c =>
+        new ProducerConfig("FooFirstQueueProducer", c =>
         {
-            c.ExchangeName = "BASIC.TOPIC";
-            c.RoutingKey = "BASIC.FOO.KEY";
+            c.ExchangeName = "FooTopic";
+            c.RoutingKey = "FooFirstKey";
             c.Type = ExchangeType.Topic;
         }),
         // Configure second ProducerConfig
-        new ProducerConfig("DataBarQueueProducer", c =>
+        new ProducerConfig("FooSecondQueueProducer", c =>
         {
-            c.ExchangeName = "BASIC.TOPIC";
-            c.RoutingKey = "BASIC.BAR.KEY";
+            c.ExchangeName = "FooTopic";
+            c.RoutingKey = "FooSecondKey";
             c.Type = ExchangeType.Direct;
         })
     };
@@ -168,7 +168,7 @@ public void SimplePublish<T>(string connectionName, string producerName, T Messa
 ### SimplePublish
 
 ```csharp
-pool.SimplePublish("Connection1", "DataBasicQueueProducer", "Hello from conn1");
+pool.SimplePublish("Connection1", "FooFirstQueueProducer", "Hello from conn1");
 ```
 
 ## (Optional) Create Custom Producer
@@ -178,8 +178,8 @@ After Configuring `List<ProducerConfig>`, now it is able to create a Custom Prod
 ### Custom Producer Creations
 
 ```csharp
-var fooProducer = new RabbitProducer("Connection1", "DataFooQueueProducer", pool);
-var barProducer = new RabbitProducer("Connection1", "DataBarQueueProducer", pool);
+var fooProducer = new RabbitProducer("Connection1", "FooFirstQueueProducer", pool);
+var barProducer = new RabbitProducer("Connection1", "FooSecondQueueProducer", pool);
 ```
 
 ### Publish Messages
