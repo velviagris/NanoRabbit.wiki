@@ -6,7 +6,7 @@
   - [Classes Definition](#classes-definition)
     - [ConnectOptions](#connectoptions)
     - [ConsumerConfig](#consumerconfig)
-  - [Producer Configuring](#producer-configuring)
+  - [Consumer Configuring](#consumer-configuring)
     - [Single Consumer Configuration](#single-consumer-configuration)
     - [Multiple Consumer Configuration](#multiple-consumer-configuration)
   - [Simple Consume Messages](#simple-consume-messages)
@@ -76,7 +76,7 @@ public class ConsumerConfig
 
 Add `ConsumerConfig` in `List<ConsumerConfig>`.
 
-## Producer Configuring
+## Consumer Configuring
 
 `RabbitPool` can receive one or more `ConsumerConfig`, follow codes below to configure your consumers.
 
