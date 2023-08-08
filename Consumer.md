@@ -10,8 +10,7 @@
     - [Single Consumer Configuration](#single-consumer-configuration)
     - [Multiple Consumer Configuration](#multiple-consumer-configuration)
   - [Simple Consume Messages](#simple-consume-messages)
-    - [SimplePublish](#simplepublish)
-  - [(Optional) Create Custom Producer](#optional-create-custom-producer)
+    - [NanoConsume](#nanoconsume)
   - [(Optional) Create Custom Consumer](#optional-create-custom-consumer)
     - [Custom Consumer Creations](#custom-consumer-creations)
       - [Create Custom Consumers](#create-custom-consumers)
@@ -90,7 +89,7 @@ As the same as [ConnectOptions Configuration](https://github.com/cgcel/NanoRabbi
 > It is important to naming a ConsumerConfig in ConnectOptions, each Consumer in NanoRabbit should have an unique name.
 
 ```csharp
-var pool = new RabbitPool();
+var pool = new RabbitPool(config => { config.EnableLogging = true; });
 pool.RegisterConnection(new ConnectOptions("Connection1", option =>
 {
     option.ConnectConfig = new(config =>
@@ -117,7 +116,7 @@ As the configuration above, the ConsumerConfig declare the parameters of Queue, 
 Create Multiple ConsumerConfig is easy, just add the similar configuration below the first ConsumerConfig in `List<ConsumerConfig>`.
 
 ```csharp
-var pool = new RabbitPool();
+var pool = new RabbitPool(config => { config.EnableLogging = true; });
 pool.RegisterConnection(new ConnectOptions("Connection1", option =>
 {
     option.ConnectConfig = new(config =>
@@ -141,24 +140,16 @@ pool.RegisterConnection(new ConnectOptions("Connection1", option =>
 
 ## Simple Consume Messages
 
-### SimplePublish
+### NanoConsume
 
 ```csharp
-pool.SimpleConsume<string>("Connection1", "FooFirstQueueConsumer",
+pool.NanoConsume<string>("Connection1", "FooFirstQueueConsumer",
     msg => { Console.WriteLine($"Received: {msg}"); });
-```
-
-## (Optional) Create Custom Producer
-
-After Configuring `List<ProducerConfig>`, now it is able to create a Custom Producer by initiate `RabbitProducer`, the Custom Producer will create a `Thread` and a `ConcurrentQueue` to wait for new *wait-to-publish* messages after instantiation.
-
-```csharp
-pool.SimplePublish("Connection1", "FooFirstQueueProducer", "Hello from conn1");
 ```
 
 ## (Optional) Create Custom Consumer
 
-After Configuring `List<ConsumerConfig>`, now it is able to create a Custom Consumer by initiate `ConsumerConfig`, the Custom Consumer will create a `Thread` to receive incoming messages after instantiation.
+After Configuring `List<ConsumerConfig>`, now it is able to create a Custom Consumer by initiate `ConsumerConfig`, the Custom Consumer will create a `Task` to receive incoming messages after instantiation.
 
 ### Custom Consumer Creations
 
@@ -189,19 +180,19 @@ public class FooFirstQueueConsumer : RabbitConsumer<string>
 
 ```csharp
 public class FooSecondQueueConsumer : RabbitConsumer<string>
+{
+    private readonly ILogger _logger;
+
+    public FooSecondQueueConsumer(string connectionName, string consumerName, IRabbitPool pool, ILogger<RabbitConsumer<string>> logger) : base(connectionName, consumerName, pool, logger)
     {
-        private readonly ILogger _logger;
-
-        public FooSecondQueueConsumer(string connectionName, string consumerName, IRabbitPool pool, ILogger<RabbitConsumer<string>> logger) : base(connectionName, consumerName, pool, logger)
-        {
-            _logger = logger;
-        }
-
-        public override void MessageHandler(object message)
-        {
-            _logger.LogInformation($"ConsumerLogging: Receive: {message}");
-        }
+        _logger = logger;
     }
+
+    public override void MessageHandler(object message)
+    {
+        _logger.LogInformation($"ConsumerLogging: Receive: {message}");
+    }
+}
 ```
 
 As you can see, your Custom Consumer should inherit from `RabbitConsumer<T>`, and override `MessageHandler()` as you wish.

@@ -11,7 +11,7 @@
     - [Multiple Producer Configuration](#multiple-producer-configuration)
   - [Simple Publish Messages](#simple-publish-messages)
     - [Definition](#definition)
-    - [SimplePublish](#simplepublish)
+    - [NanoPublish](#nanopublish)
   - [(Optional) Create Custom Producer](#optional-create-custom-producer)
     - [Custom Producer Creations](#custom-producer-creations)
     - [Publish Messages](#publish-messages)
@@ -90,7 +90,7 @@ As the same as [ConnectOptions Configuration](https://github.com/cgcel/NanoRabbi
 > It is important to naming a ProducerConfig in ConnectOptions, each Producer in NanoRabbit should have an unique name.
 
 ```csharp
-var pool = new RabbitPool();
+var pool = new RabbitPool(config => { config.EnableLogging = true; });
 pool.RegisterConnection(new ConnectOptions("Connection1", option =>
 {
     option.ConnectConfig = new(config =>
@@ -122,7 +122,7 @@ As the configuration above, the ProducerConfig declare the parameters of Exchang
 Create Multiple ProducerConfig is easy, just add the similar configuration below the first ProduerConfig in `List<ProducerConfig>`.
 
 ```csharp
-var pool = new RabbitPool();
+var pool = new RabbitPool(config => { config.EnableLogging = true; });
 pool.RegisterConnection(new ConnectOptions("Connection1", option =>
 {
     option.ConnectConfig = new(config =>
@@ -162,18 +162,18 @@ After the `List<ProducerConfig>` has been configured, you can simply use `Simple
 ### Definition
 
 ```csharp
-public void SimplePublish<T>(string connectionName, string producerName, T Message);
+public void NanoPublish<T>(string connectionName, string producerName, T Message);
 ```
 
-### SimplePublish
+### NanoPublish
 
 ```csharp
-pool.SimplePublish("Connection1", "FooFirstQueueProducer", "Hello from conn1");
+pool.NanoPublish("Connection1", "FooFirstQueueProducer", "Hello from conn1");
 ```
 
 ## (Optional) Create Custom Producer
 
-After Configuring `List<ProducerConfig>`, now it is able to create a Custom Producer by initiate `RabbitProducer`, the Custom Producer will create a `Thread` and a `ConcurrentQueue` to wait for new *wait-to-publish* messages after instantiation.
+After Configuring `List<ProducerConfig>`, now it is able to create a Custom Producer by initiate `RabbitProducer`, the Custom Producer will create a `Task` and a `ConcurrentQueue` to wait for new *wait-to-publish* messages after instantiation.
 
 ### Custom Producer Creations
 

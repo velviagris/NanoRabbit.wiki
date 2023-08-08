@@ -9,6 +9,7 @@
     - [ConnectConfig](#connectconfig)
     - [ConnectUri](#connecturi)
   - [Register a Connection](#register-a-connection)
+    - [Setup Global Config](#setup-global-config)
     - [Using ConnectConfig](#using-connectconfig)
       - [Note](#note)
     - [Register Multiple Connections](#register-multiple-connections)
@@ -106,12 +107,26 @@ public class ConnectUri
 
 > It is important to naming a Connection in NanoRabbit, each Connection in NanoRabbit should have an unique name.
 
+### Setup Global Config
+
+When instantiating RabbitPool, it's necessary to setup `GlobalConfig`.
+
+Until version 0.0.6, `GlobalConfig` supported the following definitions:
+
+| Param | Description |
+| :--: | :--: |
+| EnableLogging | The global logging toggle, default: true |
+
+```csharp
+var pool = new RabbitPool(config => { config.EnableLogging = true; });
+```
+
 ### Using ConnectConfig
 
 There is a simple way to create a RabbitMQ Connection named "Connection1", for example:
 
 ```csharp
-var pool = new RabbitPool();
+var pool = new RabbitPool(config => { config.EnableLogging = true; });
 pool.RegisterConnection(new ConnectOptions("Connection1", option =>
 {
     option.ConnectConfig = new(config =>
@@ -164,7 +179,7 @@ The code above shows how to connect to RabbitMQ by URI with the params below:
 ### Register Multiple Connections
 
 ```csharp
-var pool = new RabbitPool();
+var pool = new RabbitPool(config => { config.EnableLogging = true; });
 pool.RegisterConnection(new ConnectOptions("Connection1", option =>
 {
     option.ConnectConfig = new(config =>

@@ -6,6 +6,7 @@
     - [Register a Connection](#register-a-connection)
     - [Simple Publish](#simple-publish)
     - [Simple Consume](#simple-consume)
+    - [Forward messages](#forward-messages)
   - [Recommend](#recommend)
 
 ## Note
@@ -54,41 +55,57 @@ pool.RegisterConnection(new ConnectOptions("Connection1", option =>
 
 ### Simple Publish
 
-After registering the `RabbitPool`, you can simply publish a message by calling `SimplePublish<T>()`.
+After registering the `RabbitPool`, you can simply publish a message by calling `NanoPublish<T>()`.
 
 ```csharp
-var publishThread = new Thread(() =>
+Task publishTask = Task.Run(() =>
 {
     while (true)
     {
-        pool.SimplePublish<string>("Connection1", "FooFirstQueueProducer", "Hello from SimplePublish<T>()!");
+        pool.NanoPublish<string>("Connection1", "FooFirstQueueProducer", "Hello from SimplePublish<T>()!");
         Console.WriteLine("Sent to RabbitMQ");
         Thread.Sleep(1000);
     }
 });
-publishThread.Start();
+Task.WaitAll(publishTask);
 ```
 
 There is also a easy-to-use `RabbitProducer`, which used to publish messages without `ConnectionName` and `ProducerConfig`, for more, read [Wiki](https://github.com/cgcel/NanoRabbit/wiki/Producer).
 
 ### Simple Consume
 
-After registering the `RabbitPool`, you can simply consume a message by calling `SimpleConsume<T>()`.
+After registering the `RabbitPool`, you can simply consume a message by calling `NanoConsume<T>()`.
 
 ```csharp
-var consumeThread = new Thread(() =>
+Task consumeTask = Task.Run(() =>
 {
     while (true)
     {
-        pool.SimpleConsume<string>("Connection1", "FooFirstQueueConsumer",
+        pool.NanoConsume<string>("Connection1", "FooFirstQueueConsumer",
             msg => { Console.WriteLine($"Received: {msg}"); });
         Thread.Sleep(1000);
     }
 });
-consumeThread.Start();
+Task.WaitAll(consumeTask);
 ```
 
 There is also a easy-to-use `RabbitConsumer`, which used to consume messages without `ConnectionName` and `ProducerConfig`, for more, read [Wiki](https://github.com/cgcel/NanoRabbit/wiki/Consumer).
+
+### Forward messages
+
+Sometimes we have to consume messages from Foo RabbitMQ and publish the same message to Bar RabbitMQ, NanoRabbit provides a simple method to forward message, using the method called `NanoForward<T>()`.
+
+```csharp
+Task forwardTask = Task.Run(() =>
+{
+     while (true)
+     {
+         pool.NanoForward<string>("Connection1", "FooFirstQueueConsumer", "Connection2", "FooQueueProducer");
+         Thread.Sleep(1000);
+     }
+});
+Task.WaitAll(forwardTask);
+```
 
 ## Recommend
 
