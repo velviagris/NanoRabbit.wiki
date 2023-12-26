@@ -4,12 +4,8 @@
   - [Description](#description)
   - [Before Use](#before-use)
   - [Injection Extensions](#injection-extensions)
-    - [(Required) IRabbitPool DependencyInjection](#required-irabbitpool-dependencyinjection)
-      - [Add single connections in RabbitPool](#add-single-connections-in-rabbitpool)
-      - [Add multiple connection in RabbitPool](#add-multiple-connection-in-rabbitpool)
-    - [(Optional) RabbitProducer DependencyInjection](#optional-rabbitproducer-dependencyinjection)
-    - [(Optional) RabbitConsumer DependencyInjection](#optional-rabbitconsumer-dependencyinjection)
-  - [Recommend](#recommend)
+    - [RabbitProducer DependencyInjection](#rabbitproducer-dependencyinjection)
+    - [RabbitConsumer DependencyInjection](#rabbitconsumer-dependencyinjection)
 
 ## Description
 
@@ -17,130 +13,57 @@ NanoRabbit is designed as a easy-to-register library.
 
 ## Before Use
 
-> NanoRabbit is a Simple .NET API of RabbitMQ, which is not including the management API of RabbitMQ, so you should deploy your own RabbitMQ and configure all the Users, Virtual Hosts, Exchanges, Queues before you start using NanoRabbit.
+> NanoRabbit is a **Lightweight** RabbitMQ .NET 3rd party library for .NET 6 and up, which is not including the management API of RabbitMQ, so you should deploy your own RabbitMQ and configure all the Users, Virtual Hosts, Exchanges, Queues before you start using NanoRabbit.
 
 ## Injection Extensions
 
 The only thing you need to do is inject NanoRabbit in Program.cs follow the below steps:
 
-1. Register IRabbitPool
-2. (Optional) Register RabbitProducer
-3. (Optional) Register RabbitConsumer
+1. Register RabbitProducer
+2. Register RabbitConsumer
 
-### (Required) IRabbitPool DependencyInjection
-
-When initiating a `RabbitPool`, passing a `GlobalConfig` is required, see [Wiki](https://github.com/cgcel/NanoRabbit/wiki/Connection#global-config)
-
-We must inject the IRabbitPool including the `ConnectOptions` (`ConnectConfig` / `ConnectUri`, `List<ProducerConfig>`, `List<ConsumerConfig>`)
-
-#### Add single connections in RabbitPool
-
-Follow the code below to inject `IRabbitPool`:
-
-```csharp
-HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
-// Configure the RabbitMQ Connection
-builder.Services.AddRabbitPool(
-    globalConfig => { globalConfig.EnableLogging = true; },
-    c =>
-    {
-        c.Add(new ConnectOptions("Connection1", option =>
-        {
-            option.ConnectConfig = new(config =>
-            {
-                config.HostName = "localhost";
-                config.Port = 5672;
-                config.UserName = "admin";
-                config.Password = "admin";
-                config.VirtualHost = "FooHost";
-            });
-            option.ProducerConfigs = new List<ProducerConfig>
-            {
-                new ProducerConfig("FooFirstQueueProducer", c =>
-                {
-                    c.ExchangeName = "FooTopic";
-                    c.RoutingKey = "FooFirstKey";
-                    c.Type = ExchangeType.Topic;
-                })
-            };
-            option.ConsumerConfigs = new List<ConsumerConfig>
-            {
-                new ConsumerConfig("FooFirstQueueConsumer", c => { c.QueueName = "FooFirstQueue"; })
-            };
-        }));
-    });
-```
-
-#### Add multiple connection in RabbitPool
-
-Follow the code below to inject `IRabbitPool`:
-
-```csharp
-HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
-// Configure the RabbitMQ Connection
-builder.Services.AddRabbitPool(
-    globalConfig => { globalConfig.EnableLogging = true; },
-    c =>
-    {
-        c.Add(new ConnectOptions("Connection1", option =>
-        {
-            option.ConnectConfig = new(config =>
-            {
-                config.HostName = "localhost";
-                config.Port = 5672;
-                config.UserName = "admin";
-                config.Password = "admin";
-                config.VirtualHost = "FooHost";
-            });
-            option.ProducerConfigs = new List<ProducerConfig>
-            {
-                new ProducerConfig("FooFirstQueueProducer", c =>
-                {
-                    c.ExchangeName = "FooTopic";
-                    c.RoutingKey = "FooFirstKey";
-                    c.Type = ExchangeType.Topic;
-                })
-            };
-            option.ConsumerConfigs = new List<ConsumerConfig>
-            {
-                new ConsumerConfig("FooFirstQueueConsumer", c => { c.QueueName = "FooFirstQueue"; })
-            };
-        }));
-
-        c.Add(new ConnectOptions("Connection2", option =>
-        {
-            option.ConnectConfig = new(config =>
-            {
-                config.HostName = "localhost";
-                config.Port = 5672;
-                config.UserName = "admin";
-                config.Password = "admin";
-                config.VirtualHost = "BarHost";
-            });
-            option.ProducerConfigs = new List<ProducerConfig>
-            {
-                new ProducerConfig("BarFirstQueueProducer", c =>
-                {
-                    c.ExchangeName = "BarDirect";
-                    c.RoutingKey = "BarFirstKey";
-                    c.Type = ExchangeType.Direct;
-                })
-            };
-            option.ConsumerConfigs = new List<ConsumerConfig>
-            {
-                new ConsumerConfig("BarFirstQueueConsumer", c => { c.QueueName = "BarFirstQueue"; })
-            };
-        }));
-    });
-```
-
-### (Optional) RabbitProducer DependencyInjection
+### RabbitProducer DependencyInjection
 
 Inject RabbitProducer in Program.cs:
 
 ```csharp
-builder.Services.AddProducer<FooFirstQueueProducer>("Connection1", "FooFirstQueueProducer");
-builder.Services.AddProducer<BarFirstQueueProducer>("Connection2", "BarFirstQueueProducer");
+var builder = Host.CreateApplicationBuilder(args);
+
+builder.Services.AddRabbitProducer(options =>
+{
+    options.AddProducer(new ProducerOptions
+    {
+        ProducerName = "FooFirstQueueProducer",
+        HostName = "localhost",
+        Port = 5672,
+        UserName = "admin",
+        Password = "admin",
+        VirtualHost = "FooHost",
+        ExchangeName = "amq.topic",
+        RoutingKey = "FooFirstKey",
+        Type = ExchangeType.Topic,
+        Durable = true,
+        AutoDelete = false,
+        Arguments = null,
+        AutomaticRecoveryEnabled = true
+    });
+    options.AddProducer(new ProducerOptions
+    {
+        ProducerName = "BarFirstQueueProducer",
+        HostName = "localhost",
+        Port = 5672,
+        UserName = "admin",
+        Password = "admin",
+        VirtualHost = "BarHost",
+        ExchangeName = "amq.direct",
+        RoutingKey = "BarFirstKey",
+        Type = ExchangeType.Direct,
+        Durable = true,
+        AutoDelete = false,
+        Arguments = null,
+        AutomaticRecoveryEnabled = true
+    });
+});
 ```
 
 After injection, you can use RabbitProducer in the project, for example, create a BackgroundService, named "PublishService.cs":
@@ -148,26 +71,22 @@ After injection, you can use RabbitProducer in the project, for example, create 
 ```csharp
 public class PublishService : BackgroundService
 {
-  private readonly ILogger<PublishService> _logger;
-  private readonly FooFirstQueueProducer _dataProducer;
-  private readonly BarFirstQueueProducer _hostProducer;
+    private readonly RabbitProducer _producer;
 
-  public PublishService(ILogger<PublishService> logger, DataBasicQueueProducer dataProducer, HostBasicQueueProducer hostProducer)
-  {
-      _logger = logger;
-      _dataProducer = dataProducer;
-      _hostProducer = hostProducer;
-  }
+    public PublishService(RabbitProducer producer)
+    {
+        _producer = producer;
+    }
 
-  protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-  {
-      while (!stoppingToken.IsCancellationRequested)
-      {
-          _dataProducer.Publish("Hello from conn1");
-          _hostProducer.Enqueue("Hello from conn2");
-          await Task.Delay(1000, stoppingToken);
-      }
-  }
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            _producer.Publish("FooFirstQueueProducer", "Hello from conn1");
+            _producer.Publish("BarFirstQueueProducer", "Hello from conn2");
+            await Task.Delay(1000, stoppingToken);
+        }
+    }
 }
 ```
 
@@ -177,43 +96,62 @@ Then, add this `BackgroundService` at Program.cs:
 builder.Services.AddHostedService<PublishService>();
 ```
 
-### (Optional) RabbitConsumer DependencyInjection
+### RabbitConsumer DependencyInjection
 
 ```csharp
-builder.Services.AddConsumer<FooFirstQueueConsumer, string>("Connection1", "FooFirstQueueConsumer");
+var builder = Host.CreateApplicationBuilder(args);
+
+builder.Services.AddRabbitConsumer(options =>
+{
+    options.AddConsumer(new ConsumerOptions
+    {
+        ConsumerName = "FooFirstQueueConsumer",
+        HostName = "localhost",
+        Port = 5672,
+        UserName = "admin",
+        Password = "admin",
+        VirtualHost = "FooHost",
+        QueueName = "FooFirstQueue",
+        AutomaticRecoveryEnabled = true
+    });
+    options.AddConsumer(new ConsumerOptions
+    {
+        ConsumerName = "BarFirstQueueConsumer",
+        HostName = "localhost",
+        Port = 5672,
+        UserName = "admin",
+        Password = "admin",
+        VirtualHost = "BarHost",
+        QueueName = "BarFirstQueue", AutomaticRecoveryEnabled = true
+    });
+});
 ```
 
-After injection, you can use RabbitProducer in the project, for example, create a BackgroundService, named "PublishService.cs":
+After injection, you can use RabbitConsumer in the project, for example, create a BackgroundService, named "ConsumeService.cs":
 
 ```csharp
 public class ConsumeService : BackgroundService
 {
-  private readonly FooFirstQueueConsumer _consumer;
-  private readonly IRabbitPool _pool;
+    private readonly RabbitConsumer _consumer;
 
-  public ConsumeService(IRabbitPool pool, FooFirstQueueConsumer consumer)
-  {
-      _pool = pool;
-      _consumer = consumer;
-  }
+    public ConsumeService(RabbitConsumer consumer)
+    {
+        _consumer = consumer;
+    }
 
-  protected override Task ExecuteAsync(CancellationToken stoppingToken)
-  {
-      return Task.CompletedTask;
-  }
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            _consumer.Receive("FooFirstQueueConsumer", message => { Console.WriteLine(message); });
+            await Task.Delay(1000, stoppingToken);
+        }
+    }
 
-  public override Task StartAsync(CancellationToken cancellationToken)
-  {
-    // Start consume thread here.
-      _consumer.StartSubscribing();
-      return base.StartAsync(cancellationToken);
-  }
-
-  public override Task StopAsync(CancellationToken cancellationToken)
-  {
-      _consumer.Dispose();
-      return base.StartAsync(cancellationToken);
-  }
+    public override Task StopAsync(CancellationToken cancellationToken)
+    {
+        return base.StartAsync(cancellationToken);
+    }
 }
 ```
 
@@ -222,7 +160,3 @@ Then, add this `BackgroundService` at Program.cs:
 ```csharp
 builder.Services.AddHostedService<ConsumeService>();
 ```
-
-## Recommend
-
-- [Connection](https://github.com/cgcel/NanoRabbit/wiki/Connection)
