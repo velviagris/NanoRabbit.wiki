@@ -17,6 +17,7 @@ Follow these steps to start using NanoRabbit:
 
 1. Setup Custom Producer
 2. Setup Custom Consumer
+3. Setup Custom Subscriber
 
 ### Simple Publish
 
@@ -70,16 +71,27 @@ var consumer = new RabbitConsumer(new[]
 });
 ```
 
-After creating the `RabbitConsumer`, you can simply consume a message by calling `Receive()`.
+After creating the `RabbitConsumer`, you can simply consume a message by
+inheriting `RabbitSubscriber`.
 
 ```csharp
-while (true)
+public class ConsumeService : RabbitSubscriber
 {
-    consumer.Receive("FooSecondQueueConsumer", message =>
+    public ConsumeService(IRabbitConsumer consumer, string consumerName, ILogger<RabbitSubscriber>? logger = null) : base(consumer, consumerName, logger)
     {
-        Console.WriteLine(message);
-    });
+        // ...
+    }
+
+    protected override bool HandleMessage(string message)
+    {
+        // ...
+        return true;
+    }
 }
+
+var consumeService = new ConsumeService(consumer, null, "FooSecondQueueConsumer");
+
+consumeService.StartAsync(CancellationToken.None);
 ```
 
 ## Recommend

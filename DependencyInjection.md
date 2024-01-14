@@ -6,6 +6,10 @@
   - [Injection Extensions](#injection-extensions)
     - [RabbitProducer DependencyInjection](#rabbitproducer-dependencyinjection)
     - [RabbitConsumer DependencyInjection](#rabbitconsumer-dependencyinjection)
+    - [RabbitSubscriber DependencyInjection](#rabbitsubscriber-dependencyinjection)
+  - [Inject By Reading appsettings.json](#inject-by-reading-appsettingsjson)
+    - [AddRabbitProducerFromAppSettings](#addrabbitproducerfromappsettings)
+    - [AddRabbitConsumerFromAppSettings](#addrabbitconsumerfromappsettings)
 
 ## Description
 
@@ -21,6 +25,7 @@ The only thing you need to do is inject NanoRabbit in Program.cs follow the belo
 
 1. Register RabbitProducer
 2. Register RabbitConsumer
+3. Register RabbitSubscriber
 
 ### RabbitProducer DependencyInjection
 
@@ -159,4 +164,34 @@ Then, add this `BackgroundService` at Program.cs:
 
 ```csharp
 builder.Services.AddHostedService<ConsumeService>();
+```
+
+### RabbitSubscriber DependencyInjection
+
+After adding `RabbitConsumer` and inheriting `RabbitSubscriber`, you should register the BackgroundService
+by `AddRabbitSubscriber`:
+
+```csharp
+var builder = Host.CreateApplicationBuilder(args);
+
+builder.Services.AddRabbitSubscriber<ConsumeService>("FooSecondQueueConsumer");
+```
+
+## Inject By Reading appsettings.json
+
+Since 0.1.3, inject RabbitProducer, RabbitConsumer by reading configurations from appsettings.json is available.
+
+### AddRabbitProducerFromAppSettings
+
+```csharp
+var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddRabbitProducerFromAppSettings(builder.Configuration);
+builder.Services.AddRabbitConsumerFromAppSettings(builder.Configuration);
+```
+
+### AddRabbitConsumerFromAppSettings
+
+```csharp
+var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddRabbitConsumerFromAppSettings(builder.Configuration);
 ```
