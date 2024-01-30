@@ -181,12 +181,83 @@ builder.Services.AddRabbitSubscriber<ConsumeService>("FooSecondQueueConsumer");
 
 Since 0.1.3, inject RabbitProducer, RabbitConsumer by reading configurations from appsettings.json is available.
 
+To use this function, you should configre the **NanoRabbit Settings** in `appsettings.json`, here is an exmaple:
+
+```json
+{
+    "Logging": {
+        "LogLevel": {
+            "Default": "Debug",
+            "System": "Information",
+            "Microsoft": "Information"
+        }
+    },
+    "NanoRabbit":{
+        "Producers":[
+            {
+                "ProducerName": "FooFirstQueueProducer",
+                "HostName": "localhost",
+                "Port": 5672,
+                "UserName": "admin",
+                "Password": "admin",
+                "VirtualHost": "FooHost",
+                "ExchangeName": "amq.topic",
+                "RoutingKey": "FooFirstKey",
+                "Type": "topic",
+                "AutomaticRecoveryEnabled": true,
+                "Durable": true,
+                "AutoDelete": false,
+                "Arguments": null
+            },
+            {
+                "ProducerName": "BarFirstQueueProducer",
+                "HostName": "localhost",
+                "Port": 5672,
+                "UserName": "admin",
+                "Password": "admin",
+                "VirtualHost": "BarHost",
+                "ExchangeName": "amq.direct",
+                "RoutingKey": "BarFirstKey",
+                "Type": "direct",
+                "AutomaticRecoveryEnabled": true,
+                "Durable": true,
+                "AutoDelete": false,
+                "Arguments": null
+            }
+        ],
+        "Consumers":[
+            {
+                "ConsumerName": "FooFirstQueueConsumer",
+                "HostName": "localhost",
+                "Port": 5672,
+                "UserName": "admin",
+                "Password": "admin",
+                "VirtualHost": "FooHost",
+                "QueueName": "FooFirstQueue",
+                "AutomaticRecoveryEnabled": true
+            },
+            {
+                "ConsumerName": "BarFirstQueueConsumer",
+                "HostName": "localhost",
+                "Port": 5672,
+                "UserName": "admin",
+                "Password": "admin",
+                "VirtualHost": "BarHost",
+                "QueueName": "BarFirstQueue",
+                "AutomaticRecoveryEnabled": true
+            }
+        ]
+    }
+}
+```
+
+Then, register `RabbitProducer` and `RabbitConsumer` by calling `AddRabbitProducerFromAppSettings` and `AddRabbitConsumerFromAppSettings`.
+
 ### AddRabbitProducerFromAppSettings
 
 ```csharp
 var builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddRabbitProducerFromAppSettings(builder.Configuration);
-builder.Services.AddRabbitConsumerFromAppSettings(builder.Configuration);
 ```
 
 ### AddRabbitConsumerFromAppSettings
