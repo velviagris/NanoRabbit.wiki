@@ -5,11 +5,15 @@
   - [Tutorials](#tutorials)
     - [1. Installation](#1-installation)
     - [2. QuickStart](#2-quickstart)
+<<<<<<< HEAD
     - [3. Connection](#3-connection)
     - [4. Producer](#4-producer)
     - [5. Consumer](#5-consumer)
     - [6. DependencyInjection](#6-dependencyinjection)
     - [7. Logging](#7-logging)
+=======
+    - [3. DependencyInjection](#3-dependencyinjection)
+>>>>>>> 89764b1ac4306e3e9e513e1f548e8b76252bbe8b
 
 ## Before All
 
@@ -27,19 +31,7 @@ Shows how to add the NanoRabbit to your .NET project.
 
 A QuickStart of NanoRabbit Usage.
 
-### 3. [Connection](https://github.com/cgcel/NanoRabbit/wiki/Connection)
-
-Instroduce more details about create a RabbitMQ Connection by using NanoRabbit.
-
-### 4. [Producer](https://github.com/cgcel/NanoRabbit/wiki/Producer)
-
-Instroduce more details about publishing messages to RabbitMQ by using NanoRabbit.
-
-### 5. [Consumer](https://github.com/cgcel/NanoRabbit/wiki/Consumer)
-
-Instroduce more details about receiving messages from RabbitMQ by using NanoRabbit.
-
-### 6. [DependencyInjection](https://github.com/cgcel/NanoRabbit/wiki/DependencyInjection)
+### 3. [DependencyInjection](https://github.com/cgcel/NanoRabbit/wiki/DependencyInjection)
 
 Instroduce more details about NanoRabbit Dependency Injection.
 
