@@ -9,6 +9,7 @@
     - [4. Producer](#4-producer)
     - [5. Consumer](#5-consumer)
     - [6. DependencyInjection](#6-dependencyinjection)
+    - [7. Logging](#7-logging)
 
 ## Before All
 
@@ -41,3 +42,7 @@ Instroduce more details about receiving messages from RabbitMQ by using NanoRabb
 ### 6. [DependencyInjection](https://github.com/cgcel/NanoRabbit/wiki/DependencyInjection)
 
 Instroduce more details about NanoRabbit Dependency Injection.
+
+### 7. [Logging]([https://](https://github.com/cgcel/NanoRabbit/wiki/Logging))
+
+Instroduce more details about NanoRabbit Logging.

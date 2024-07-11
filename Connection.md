@@ -4,13 +4,10 @@
   - [Description](#description)
   - [Before Use](#before-use)
   - [Classes Definition](#classes-definition)
-    - [Global Config](#global-config)
-    - [ConnectOptions](#connectoptions)
-    - [ConnectConfig](#connectconfig)
-    - [ConnectUri](#connecturi)
+    - [RabbitConfiguration](#rabbitconfiguration)
   - [Register a Connection](#register-a-connection)
-    - [Setup Global Config](#setup-global-config)
-    - [Using ConnectConfig](#using-connectconfig)
+    - [Setup RabbitHelper](#setup-rabbithelper)
+    - [Using Uri](#using-uri)
       - [Note](#note)
     - [Register Multiple Connections](#register-multiple-connections)
   - [Recommend](#recommend)
@@ -25,152 +22,88 @@ To use NanoRabbit, you should register a RabbitMQ Connection, then publish or re
 
 ## Classes Definition
 
-To create a RabbitMQ Connection, you should build a RabbitPool and configure the parameters of your Custom RabbitMQ.
+To create a RabbitMQ Connection, you should build a `RabbitHelper` and setup `RabbitConfiguration` in RabbitHelper.
 
-Connecting to RabbitMQ, use `ConnectConfig` or `ConnectUri`.
+Connecting to RabbitMQ, use `RabbitHelper(RabbitConfiguration rabbitConfig, ILogger<RabbitHelper>? logger = null)`.
 
-### Global Config
+### RabbitConfiguration
 
-When initiating a `RabbitPool`, passing a `GlobalConfig` is required. You are able to set these params below to setup `GlobalConfig`.
+When initiating a `RabbitHelper`, passing a `RabbitConfiguration` is required. You are able to set these params below to setup `RabbitConfiguration`.
 
-| Param | Type | Description |
-| :--: | :--: | :--: |
-| EnableLogging | Bool | Global Logging Toggle, default: true |
-
-For example:
-
-```csharp
-var pool = new RabbitPool(config => { config.EnableLogging = true; });
-```
-
-### ConnectOptions
-
-Namespace: `NanoRabbit.Connection`
-
-```csharp
-public class ConnectOptions
-{
-    /// <summary>
-    /// Create a new RabbitMQ Connection.
-    /// </summary>
-    /// <param name="connectionName"></param>
-    /// <param name="config"></param>
-    public ConnectOptions([Required] string connectionName, Action<ConnectOptions> config)
-    {
-        ConnectionName = connectionName;
-        config(this);
-    }
-
-    public string ConnectionName { get; set; }
-    public ConnectConfig? ConnectConfig { get; set; }
-    public ConnectUri? ConnectUri { get; set; }
-    public List<ProducerConfig>? ProducerConfigs { get; set; }
-    public List<ConsumerConfig>? ConsumerConfigs { get; set; }
-}
-```
-
-### ConnectConfig
-
-Namespace: `NanoRabbit.Connection`
-
-```csharp
-public class ConnectConfig
-{
-    public ConnectConfig(Action<ConnectConfig> config)
-    {
-        config(this);
-    }
-    public string HostName { get; set; } = "localhost";
-    public int Port { get; set; } = 5672;
-    public string UserName { get; set; } = "guest";
-    public string Password { get; set; } = "guest";
-    public string VirtualHost { get; set; } = "/";
-}
-```
-
-### ConnectUri
-
-Namespace: `NanoRabbit.Connection`
-
-```csharp
-public class ConnectUri
-{
-    public ConnectUri(string connectionString)
-    {
-        ConnectionString = connectionString;
-    }
-    public string ConnectionString { get; set; } = "amqp://guest:guest@localhost:5672/";
-}
-```
+|      Param       |          Type          |                                                    Description                                                     |
+| :--------------: | :--------------------: | :----------------------------------------------------------------------------------------------------------------: |
+|       Uri        |         String         |                       RabbitMQ connection Uri, example: "amqp://guest:guest@localhost:5672/"                       |
+|     HostName     |         String         |                                      RabbitMQ host name, example: "localhost"                                      |
+|       Port       |          Int           |                                         RabbitMQ amqp port, example: 5672                                          |
+|   VirtualHost    |         String         |                                   RabbitMQ connection virtual host, example: "/"                                   |
+|     UserName     |         String         |                                   RabbitMQ connection username, example: "guest"                                   |
+|     Password     |         String         |                                   RabbitMQ connection password, example: "guest"                                   |
+| UseAsyncConsumer |          Bool          | Use async-oriented consumer dispatcher. Only compatible with IAsyncBasicConsumer implementations., defaults: false |
+|  EnableLogging   |          Bool          |                                          Enable logging., defaults: true                                           |
+|    Producers     | List\<ProducerOptions> |                                               RabbitProducer configs                                               |
+|    Consumers     | List\<ConsumerOptions> |                                               RabbitConsumer configs                                               |
 
 ## Register a Connection
 
-> It is important to naming a Connection in NanoRabbit, each Connection in NanoRabbit should have an unique name.
+> It is important to naming Producers/Consumers in NanoRabbit, each Producers/Consumers in NanoRabbit should have an unique name.
 
-### Setup Global Config
+### Setup RabbitHelper
 
-When instantiating RabbitPool, it's necessary to setup `GlobalConfig`.
-
-Until version 0.0.6, `GlobalConfig` supported the following definitions:
-
-| Param | Description |
-| :--: | :--: |
-| EnableLogging | The global logging toggle, default: true |
+When instantiating RabbitHelper, it's necessary to setup `RabbitConfiguration`.
 
 ```csharp
-var pool = new RabbitPool(config => { config.EnableLogging = true; });
+var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
+{
+    HostName = "localhost",
+    Port = 5672,
+    VirtualHost = "/",
+    UserName = "admin",
+    Password = "admin",
+    Producers = new List<ProducerOptions> { new ProducerOptions {
+            ProducerName = "FooProducer",
+            ExchangeName = "amq.topic",
+            RoutingKey = "foo.key"
+        }
+    },
+    Consumers = new List<ConsumerOptions> { new ConsumerOptions {
+            ConsumerName= "FooConsumer",
+            QueueName = "foo-queue"
+        }
+    }
+});
 ```
 
-### Using ConnectConfig
-
-There is a simple way to create a RabbitMQ Connection named "Connection1", for example:
-
-```csharp
-var pool = new RabbitPool(config => { config.EnableLogging = true; });
-pool.RegisterConnection(new ConnectOptions("Connection1", option =>
-{
-    option.ConnectConfig = new(config =>
-    {
-        config.HostName = "localhost";
-        config.Port = 5672;
-        config.UserName = "admin";
-        config.Password = "admin";
-        config.VirtualHost = "FooHost";
-    });
-    // option.ProducerConfigs = new List<ProducerConfig>
-    // {
-    //     // ...
-    // };
-    // option.ConsumerConfigs = new List<ConsumerConfig>
-    // {
-    //     // ...
-    // };
-}));
-
-### Using ConnectUri
+### Using Uri
 
 Connect to RabbitMQ by using [AMQP URI](https://www.rabbitmq.com/dotnet-api-guide.html#endpoints-list), for example:
 
 ```csharp
-pool.RegisterConnection(new ConnectOptions("Connection1", option =>
+var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
 {
-    option.ConnectUri = new ConnectUri("amqp://admin:admin@localhost:5672/DATA");
-    // option.ProducerConfigs = new List<ProducerConfig>
-    // {
-    //     // ...
-    // };
-}));
+    Uri = "amqp://guest:guest@localhost:5672/",
+    Producers = new List<ProducerOptions> { new ProducerOptions {
+            ProducerName = "FooProducer",
+            ExchangeName = "amq.topic",
+            RoutingKey = "foo.key"
+        }
+    },
+    Consumers = new List<ConsumerOptions> { new ConsumerOptions {
+            ConsumerName= "FooConsumer",
+            QueueName = "foo-queue"
+        }
+    }
+});
 ```
 
 The code above shows how to connect to RabbitMQ by URI with the params below:
 
-| Property | Default Value |
-|:--:|:--:|
-| Username | "admin" |
-| Password | "admin" |
-| Virtual host | "DATA" |
-| Hostname | "localhost" |
-| Port | 5672 |
+|   Property   | Default Value |
+| :----------: | :-----------: |
+|   Username   |    "guest"    |
+|   Password   |    "guest"    |
+| Virtual host |      "/"      |
+|   Hostname   |  "localhost"  |
+|     Port     |     5672      |
 
 #### Note
 
@@ -178,32 +111,53 @@ The code above shows how to connect to RabbitMQ by URI with the params below:
 
 ### Register Multiple Connections
 
-```csharp
-var pool = new RabbitPool(config => { config.EnableLogging = true; });
-pool.RegisterConnection(new ConnectOptions("Connection1", option =>
-{
-    option.ConnectConfig = new(config =>
-    {
-        config.HostName = "localhost";
-        config.Port = 5672;
-        config.UserName = "admin";
-        config.Password = "admin";
-        config.VirtualHost = "FooHost";
-    });
-    // option.ProducerConfigs = new List<ProducerConfig>
-    // {
-    //     // ...
-    // };
-}));
+You can register multiple connections by using new feature (AddKeyedSingleton), which is added from .NET 7 on.
 
-pool.RegisterConnection(new ConnectOptions("Connection2", option =>
+```csharp
+var builder = Host.CreateApplicationBuilder();
+
+builder.Services.AddKeyedRabbitHelper("DefaultRabbitHelper", builder =>
 {
-    option.ConnectUri = new ConnectUri("amqp://admin:admin@localhost:5672/BarHost");
-    // option.ProducerConfigs = new List<ProducerConfig>
-    // {
-    //     // ...
-    // };
-}));
+    builder.SetHostName("localhost")
+        .SetPort(5672)
+        .SetVirtualHost("/")
+        .SetUserName("admin")
+        .SetPassword("admin")
+        .AddProducerOption(producer =>
+        {
+            producer.ProducerName = "FooProducer";
+            producer.ExchangeName = "amq.topic";
+            producer.RoutingKey = "foo.key";
+            producer.Type = ExchangeType.Topic;
+        })
+        .AddConsumerOption(consumer =>
+        {
+            consumer.ConsumerName = "DefaultFooConsumer";
+            consumer.QueueName = "foo-queue";
+        });
+}).AddKeyedRabbitConsumer<DefaultMessageHandler>("DefaultRabbitHelper", "DefaultFooConsumer");
+
+builder.Services.AddKeyedRabbitHelper("TestRabbitHelper", builder =>
+{
+    builder.SetHostName("localhost")
+    .SetPort(5672)
+    .SetVirtualHost("test")
+    .SetUserName("admin")
+    .SetPassword("admin")
+    .AddProducerOption(producer =>
+    {
+        producer.ProducerName = "FooProducer";
+        producer.ExchangeName = "amq.topic";
+        producer.RoutingKey = "foo.key";
+        producer.Type = ExchangeType.Topic;
+    })
+    .AddConsumerOption(consumer =>
+    {
+        consumer.ConsumerName = "TestFooConsumer";
+        consumer.QueueName = "foo-queue";
+    });
+}).AddKeyedRabbitConsumer<DefaultMessageHandler>("TestRabbitHelper", "TestFooConsumer");
+
 ```
 
 ## Recommend
