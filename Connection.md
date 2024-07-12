@@ -7,7 +7,8 @@
     - [RabbitConfiguration](#rabbitconfiguration)
   - [Register a Connection](#register-a-connection)
     - [Setup RabbitHelper](#setup-rabbithelper)
-    - [Using Uri](#using-uri)
+      - [Normal Usage](#normal-usage)
+      - [Using Uri](#using-uri)
       - [Note](#note)
     - [Register Multiple Connections](#register-multiple-connections)
   - [Recommend](#recommend)
@@ -28,7 +29,7 @@ Connecting to RabbitMQ, use `RabbitHelper(RabbitConfiguration rabbitConfig, ILog
 
 ### RabbitConfiguration
 
-When initiating a `RabbitHelper`, passing a `RabbitConfiguration` is required. You are able to set these params below to setup `RabbitConfiguration`.
+When initiating a `RabbitHelper`, passing a `RabbitConfiguration` is required. You are able to set these params below to setup `RabbitConfiguration`. You could connect to RabbitMQ by using *Uri*, or setup *HostName, Port, VirtualHost, UserName, Password* manually.
 
 |      Param       |          Type          |                                                    Description                                                     |
 | :--------------: | :--------------------: | :----------------------------------------------------------------------------------------------------------------: |
@@ -49,7 +50,9 @@ When initiating a `RabbitHelper`, passing a `RabbitConfiguration` is required. Y
 
 ### Setup RabbitHelper
 
-When instantiating RabbitHelper, it's necessary to setup `RabbitConfiguration`.
+When instantiating RabbitMQ Connection, it's necessary to setup `RabbitHelper`.
+
+#### Normal Usage
 
 ```csharp
 var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
@@ -73,7 +76,7 @@ var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
 });
 ```
 
-### Using Uri
+#### Using Uri
 
 Connect to RabbitMQ by using [AMQP URI](https://www.rabbitmq.com/dotnet-api-guide.html#endpoints-list), for example:
 
@@ -107,11 +110,13 @@ The code above shows how to connect to RabbitMQ by URI with the params below:
 
 #### Note
 
-> In general, a RabbitMQ Connection can be used to send or receive data, so it is neccessary to continue configuring `RabbitProducer` or `RabbitConsumer`, See [Producer](https://github.com/cgcel/NanoRabbit/wiki/Producer) or [Consumer](https://github.com/cgcel/NanoRabbit/wiki/Consumer).
+> In general, a RabbitMQ Connection can be used to send or receive data, so it is neccessary to continue configuring `RabbitProducer` or `RabbitConsumer`, See [Producer](https://github.com/cgcel/NanoRabbit/wiki/Producer) or [Consumer](https://github.com/cgcel/NanoRabbit/wiki/Consumer) for more usage of publishing and receiving messages.
 
 ### Register Multiple Connections
 
 You can register multiple connections by using new feature (AddKeyedSingleton), which is added from .NET 7 on.
+
+For example:
 
 ```csharp
 var builder = Host.CreateApplicationBuilder();

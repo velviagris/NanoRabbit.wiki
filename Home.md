@@ -43,6 +43,6 @@ Instroduce more details about receiving messages from RabbitMQ by using NanoRabb
 
 Instroduce more details about NanoRabbit Dependency Injection.
 
-### 7. [Logging]([https://](https://github.com/cgcel/NanoRabbit/wiki/Logging))
+### 7. [Logging](https://github.com/cgcel/NanoRabbit/wiki/Logging)
 
 Instroduce more details about NanoRabbit Logging.

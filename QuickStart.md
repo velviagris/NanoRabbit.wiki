@@ -4,7 +4,9 @@
   - [Note](#note)
   - [How to use](#how-to-use)
     - [Simple Publish](#simple-publish)
+      - [Multiple Producers](#multiple-producers)
     - [Simple Consume](#simple-consume)
+      - [Multiple Consumers](#multiple-consumers)
   - [Recommend](#recommend)
 
 ## Note
@@ -15,83 +17,121 @@
 
 Follow these steps to start using NanoRabbit:
 
-1. Setup Custom Producer
-2. Setup Custom Consumer
-3. Setup Custom Subscriber
+1. Setup Custom RabbitHelper
+2. Setup Custom Producer
+3. Setup Custom Consumer
+4. Add MessageHandler to Consumer
 
 ### Simple Publish
 
-Register a RabbitMQ Producer by calling `RabbitProducer()`, and configure it.
+Register a RabbitMQ Producer in RabbitHelper by seting  `RabbitConfiguration`, and configure `Producers`.
 
 ```csharp
-var producer = new RabbitProducer(new[]
+var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
 {
-    new ProducerOptions
-    {
-        ProducerName = "FooFirstQueueProducer",
-        HostName = "localhost",
-        Port = 5672,
-        UserName = "admin",
-        Password = "admin",
-        VirtualHost = "FooHost",
-        ExchangeName = "amq.topic",
-        RoutingKey = "FooFirstKey",
-        Type = ExchangeType.Topic,
-        Durable = true,
-        AutoDelete = false,
-        AutomaticRecoveryEnabled = true
+    HostName = "localhost",
+    Port = 5672,
+    VirtualHost = "/",
+    UserName = "admin",
+    Password = "admin",
+    Producers = new List<ProducerOptions> { new ProducerOptions {
+            ProducerName = "FooProducer",
+            ExchangeName = "amq.topic",
+            RoutingKey = "foo.key"
+        }
     }
 });
 ```
 
-After creating the `RabbitProducer`, you can simply publish a message by calling `Publish<T>()`.
+#### Multiple Producers
+
+Adding more than one producers is available:
 
 ```csharp
-producer.Publish<string>("FooFirstQueueProducer", "Hello");
+var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
+{
+    HostName = "localhost",
+    Port = 5672,
+    VirtualHost = "/",
+    UserName = "admin",
+    Password = "admin",
+    Producers = new List<ProducerOptions> { 
+        new ProducerOptions {
+            ProducerName = "FooProducer",
+            ExchangeName = "amq.topic",
+            RoutingKey = "foo.key"
+        },
+        new ProducerOptions {
+            ProducerName = "BarProducer",
+            ExchangeName = "amq.direct",
+            RoutingKey = "bar.key"
+        }
+    }
+});
+```
+
+After adding producers in `RabbitHelper`, you can simply publish a message by calling `Publish<T>(string producerName, T message)`.
+
+```csharp
+producer.Publish<string>("FooProducer", "Hello world from FooProducer!");
+producer.Publish<string>("BarProducer", "Hello world from BarProducer!");
 ```
 
 ### Simple Consume
 
-Register a RabbitMQ Consumer by calling `RabbitConsumer()`, and configure it.
+Register a RabbitMQ Consumer in RabbitHelper by seting  `RabbitConfiguration`, and configure `Consumers`.
 
 ```csharp
-var consumer = new RabbitConsumer(new[]
+var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
 {
-    new ConsumerOptions
-    {
-        ConsumerName = "FooSecondQueueConsumer",
-        HostName = "localhost",
-        Port = 5672,
-        UserName = "admin",
-        Password = "admin",
-        VirtualHost = "FooHost",
-        QueueName = "FooSecondQueue",
-        AutomaticRecoveryEnabled = true
+    HostName = "localhost",
+    Port = 5672,
+    VirtualHost = "/",
+    UserName = "admin",
+    Password = "admin",
+    Consumers = new List<ConsumerOptions> { new ConsumerOptions {
+            ConsumerName= "FooConsumer",
+            QueueName = "foo-queue"
+        }
     }
 });
 ```
 
-After creating the `RabbitConsumer`, you can simply consume a message by
-inheriting `RabbitSubscriber`.
+After adding consumers in `RabbitHelper`, you can simply handle a message by calling `AddConsumer(string consumerName, Action<string> onMessageReceived, int consumers = 1)`.
 
 ```csharp
-public class ConsumeService : RabbitSubscriber
+while (true)
 {
-    public ConsumeService(IRabbitConsumer consumer, string consumerName, ILogger<RabbitSubscriber>? logger = null) : base(consumer, consumerName, logger)
+    rabbitHelper.AddConsumer("FooConsumer", message =>
     {
-        // ...
-    }
-
-    protected override bool HandleMessage(string message)
-    {
-        // ...
-        return true;
-    }
+        Console.WriteLine(message);
+    });
 }
+```
 
-var consumeService = new ConsumeService(consumer, null, "FooSecondQueueConsumer");
+#### Multiple Consumers
 
-consumeService.StartAsync(CancellationToken.None);
+Adding more than one consumers is available:
+
+```csharp
+var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
+{
+    HostName = "localhost",
+    Port = 5672,
+    VirtualHost = "/",
+    UserName = "admin",
+    Password = "admin",
+    Consumers = new List<ConsumerOptions> { 
+        new ConsumerOptions {
+            ConsumerName= "FooConsumer",
+            QueueName = "foo-queue"
+        },
+        new ConsumerOptions {
+            ConsumerName= "BarConsumer",
+            QueueName = "bar-queue"
+        }
+    }
+});
 ```
 
 ## Recommend

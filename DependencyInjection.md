@@ -3,13 +3,15 @@
 - [Catalog](#catalog)
   - [Description](#description)
   - [Before Use](#before-use)
-  - [Injection Extensions](#injection-extensions)
-    - [RabbitProducer DependencyInjection](#rabbitproducer-dependencyinjection)
-    - [RabbitConsumer DependencyInjection](#rabbitconsumer-dependencyinjection)
-    - [RabbitSubscriber DependencyInjection](#rabbitsubscriber-dependencyinjection)
-  - [Inject By Reading appsettings.json](#inject-by-reading-appsettingsjson)
-    - [AddRabbitProducerFromAppSettings](#addrabbitproducerfromappsettings)
-    - [AddRabbitConsumerFromAppSettings](#addrabbitconsumerfromappsettings)
+  - [NanoRabbit DependencyInjection (Common Usage)](#nanorabbit-dependencyinjection-common-usage)
+    - [RabbitHelper Injection](#rabbithelper-injection)
+    - [Add RabbitConsumers](#add-rabbitconsumers)
+    - [Use RabbitHelper](#use-rabbithelper)
+  - [NanoRabbit DependencyInjection (Adcanced)](#nanorabbit-dependencyinjection-adcanced)
+    - [Add a Keyed Singleton RabbitHelper Service](#add-a-keyed-singleton-rabbithelper-service)
+    - [Add RabbitHelper from appsetting.json](#add-rabbithelper-from-appsettingjson)
+      - [Default usage](#default-usage)
+      - [Multiple Connections](#multiple-connections)
 
 ## Description
 
@@ -19,76 +21,119 @@ NanoRabbit is designed as a easy-to-register library.
 
 > NanoRabbit is a **Lightweight** RabbitMQ .NET 3rd party library for .NET 6 and up, which is not including the management API of RabbitMQ, so you should deploy your own RabbitMQ and configure all the Users, Virtual Hosts, Exchanges, Queues before you start using NanoRabbit.
 
-## Injection Extensions
+## NanoRabbit DependencyInjection (Common Usage)
 
 The only thing you need to do is inject NanoRabbit in Program.cs follow the below steps:
 
-1. Register RabbitProducer
-2. Register RabbitConsumer
-3. Register RabbitSubscriber
+1. Register `RabbitHelper`
+2. Add `RabbitConsumer` to RabbitHelper
 
-### RabbitProducer DependencyInjection
+### RabbitHelper Injection
 
-Inject RabbitProducer in Program.cs:
+Inject RabbitHelper in Program.cs by calling `AddRabbitHelper(this IServiceCollection services, Action\<RabbitConfigurationBuilder> builder)`, which is used to add a singleton service of the type specified in IRabbitHelper with a factory specified in implementationFactory to the specified Microsoft.Extensions.DependencyInjection.IServiceCollection.
 
 ```csharp
 var builder = Host.CreateApplicationBuilder(args);
 
-builder.Services.AddRabbitProducer(options =>
+builder.Services.AddRabbitHelper(builder =>
 {
-    options.AddProducer(new ProducerOptions
-    {
-        ProducerName = "FooFirstQueueProducer",
-        HostName = "localhost",
-        Port = 5672,
-        UserName = "admin",
-        Password = "admin",
-        VirtualHost = "FooHost",
-        ExchangeName = "amq.topic",
-        RoutingKey = "FooFirstKey",
-        Type = ExchangeType.Topic,
-        Durable = true,
-        AutoDelete = false,
-        Arguments = null,
-        AutomaticRecoveryEnabled = true
-    });
-    options.AddProducer(new ProducerOptions
-    {
-        ProducerName = "BarFirstQueueProducer",
-        HostName = "localhost",
-        Port = 5672,
-        UserName = "admin",
-        Password = "admin",
-        VirtualHost = "BarHost",
-        ExchangeName = "amq.direct",
-        RoutingKey = "BarFirstKey",
-        Type = ExchangeType.Direct,
-        Durable = true,
-        AutoDelete = false,
-        Arguments = null,
-        AutomaticRecoveryEnabled = true
-    });
-});
+    builder.SetHostName("localhost")
+        .SetPort(5672)
+        .SetVirtualHost("/")
+        .SetUserName("admin")
+        .SetPassword("admin")
+        .AddProducerOption(producer =>
+        {
+            producer.ProducerName = "FooProducer";
+            producer.ExchangeName = "amq.topic";
+            producer.RoutingKey = "foo.key";
+            producer.Type = ExchangeType.Topic;
+        })
+        .AddConsumerOption(consumer =>
+        {
+            consumer.ConsumerName = "FooConsumer";
+            consumer.QueueName = "foo-queue";
+        });
+})
+
 ```
 
-After injection, you can use RabbitProducer in the project, for example, create a BackgroundService, named "PublishService.cs":
+### Add RabbitConsumers
+
+As the sample code [above](#rabbithelper-injection), we added a consumer option, so we have to add a `RabbitConsumer` to RabbitHelper to use the consumer option.
+
+NanoRabbit provides a class named `DefaultMessageHandler`, which is a default implementation of IMessageHandler, you can simply inherit it and override the `HandleMessage(string message)` to handle the messages in queue.
+
+Sample code:
+
+```csharp
+public class FooQueueHandler : DefaultMessageHandler
+{
+    public override void HandleMessage(string message)
+    {
+        Console.WriteLine($"[x] Received from foo-queue: {message}");
+        Task.Delay(1000).Wait();
+        Console.WriteLine("[x] Done");
+    }
+}
+```
+
+Then we could add a RabbitConsumer to RabbitHelper:
+
+```csharp
+builder.Services.AddRabbitHelper(builder =>
+{
+    builder.SetHostName("localhost")
+        .SetPort(5672)
+        .SetVirtualHost("/")
+        .SetUserName("admin")
+        .SetPassword("admin")
+        .AddProducerOption(producer =>
+        {
+            producer.ProducerName = "FooProducer";
+            producer.ExchangeName = "amq.topic";
+            producer.RoutingKey = "foo.key";
+            producer.Type = ExchangeType.Topic;
+        })
+        .AddConsumerOption(consumer =>
+        {
+            consumer.ConsumerName = "FooConsumer";
+            consumer.QueueName = "foo-queue";
+        });
+})
+.AddRabbitConsumer<FooQueueHandler>("FooConsumer", consumers: 1)
+```
+
+After that, build the host and run, and we can start to subscribe the queue.
+
+```csharp
+using IHost host = builder.Build();
+host.Run();
+```
+
+### Use RabbitHelper
+
+After injection, you can use RabbitHelper in the project, for example, create a BackgroundService, named "PublishService.cs":
 
 ```csharp
 public class PublishService : BackgroundService
 {
-    private readonly RabbitProducer _producer;
+    private readonly ILogger<PublishService> _logger;
+    private readonly IRabbitHelper _rabbitHelper;
 
-    public PublishService(RabbitProducer producer)
+    public PublishService(ILogger<PublishService> logger, IRabbitHelper rabbitHelper)
     {
-        _producer = producer;
+        _logger = logger;
+        _rabbitHelper = rabbitHelper;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        _logger.LogInformation("Testing PublishService");
+
         while (!stoppingToken.IsCancellationRequested)
         {
-            _producer.Publish("FooFirstQueueProducer", "Hello from conn1");
-            _producer.Publish("BarFirstQueueProducer", "Hello from conn2");
+            _rabbitHelper.Publish("FooProducer", "Hello from FooProducer.");
             await Task.Delay(1000, stoppingToken);
         }
     }
@@ -101,168 +146,169 @@ Then, add this `BackgroundService` at Program.cs:
 builder.Services.AddHostedService<PublishService>();
 ```
 
-### RabbitConsumer DependencyInjection
+## NanoRabbit DependencyInjection (Adcanced)
+
+There are some advenced usage of NanoRabbit:
+
+1. Add Keyed Singleton Service (For multiple connections)
+2. Add RabbitHelper by reading configs.
+
+### Add a Keyed Singleton RabbitHelper Service
+
+In some cases, you want to inject more than one RabbitMQ connections in your project, which is possible by calling `AddKeyedRabbitHelper(this IServiceCollection services, string key, Action<RabbitConfigurationBuilder> builders)`. This is a new feature, which is supported from .NET 7 on.
 
 ```csharp
-var builder = Host.CreateApplicationBuilder(args);
+var builder = Host.CreateApplicationBuilder();
 
-builder.Services.AddRabbitConsumer(options =>
+builder.Services.AddKeyedRabbitHelper("DefaultRabbitHelper", builder =>
 {
-    options.AddConsumer(new ConsumerOptions
-    {
-        ConsumerName = "FooFirstQueueConsumer",
-        HostName = "localhost",
-        Port = 5672,
-        UserName = "admin",
-        Password = "admin",
-        VirtualHost = "FooHost",
-        QueueName = "FooFirstQueue",
-        AutomaticRecoveryEnabled = true
-    });
-    options.AddConsumer(new ConsumerOptions
-    {
-        ConsumerName = "BarFirstQueueConsumer",
-        HostName = "localhost",
-        Port = 5672,
-        UserName = "admin",
-        Password = "admin",
-        VirtualHost = "BarHost",
-        QueueName = "BarFirstQueue", AutomaticRecoveryEnabled = true
-    });
-});
-```
-
-After injection, you can use RabbitConsumer in the project, for example, create a BackgroundService, named "ConsumeService.cs":
-
-```csharp
-public class ConsumeService : BackgroundService
-{
-    private readonly RabbitConsumer _consumer;
-
-    public ConsumeService(RabbitConsumer consumer)
-    {
-        _consumer = consumer;
-    }
-
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        while (!stoppingToken.IsCancellationRequested)
+    builder.SetHostName("localhost")
+        .SetPort(5672)
+        .SetVirtualHost("/")
+        .SetUserName("admin")
+        .SetPassword("admin")
+        .AddProducerOption(producer =>
         {
-            _consumer.Receive("FooFirstQueueConsumer", message => { Console.WriteLine(message); });
-            await Task.Delay(1000, stoppingToken);
-        }
-    }
+            producer.ProducerName = "FooProducer";
+            producer.ExchangeName = "amq.topic";
+            producer.RoutingKey = "foo.key";
+            producer.Type = ExchangeType.Topic;
+        })
+        .AddConsumerOption(consumer =>
+        {
+            consumer.ConsumerName = "DefaultFooConsumer";
+            consumer.QueueName = "foo-queue";
+        });
+}).AddKeyedRabbitConsumer<DefaultMessageHandler>("DefaultRabbitHelper", "DefaultFooConsumer");
 
-    public override Task StopAsync(CancellationToken cancellationToken)
+builder.Services.AddKeyedRabbitHelper("TestRabbitHelper", builder =>
+{
+    builder.SetHostName("localhost")
+    .SetPort(5672)
+    .SetVirtualHost("test")
+    .SetUserName("admin")
+    .SetPassword("admin")
+    .AddProducerOption(producer =>
     {
-        return base.StartAsync(cancellationToken);
-    }
-}
+        producer.ProducerName = "FooProducer";
+        producer.ExchangeName = "amq.topic";
+        producer.RoutingKey = "foo.key";
+        producer.Type = ExchangeType.Topic;
+    })
+    .AddConsumerOption(consumer =>
+    {
+        consumer.ConsumerName = "TestFooConsumer";
+        consumer.QueueName = "foo-queue";
+    });
+}).AddKeyedRabbitConsumer<DefaultMessageHandler>("TestRabbitHelper", "TestFooConsumer");
 ```
 
-Then, add this `BackgroundService` at Program.cs:
+If you want to add RabbitConsumer to the Keyed RabbitHelper, you should use `AddKeyedRabbitConsumer<THandler>(this IServiceCollection services, string key, string consumerName, int consumers = 1)` function, with the same key configured in `AddKeyedRabbitHelper`.
 
-```csharp
-builder.Services.AddHostedService<ConsumeService>();
-```
+### Add RabbitHelper from appsetting.json
 
-### RabbitSubscriber DependencyInjection
+There is a way to add RabbitHelper with less code in `Program.cs`, write your configs of NanoRabbit in `appsettings.json`, and inject RabbitHelper by calling `AddRabbitHelperFromAppSettings<TRabbitConfiguration>(this IServiceCollection services, IConfiguration configuration)`.
 
-After adding `RabbitConsumer` and inheriting `RabbitSubscriber`, you should register the BackgroundService
-by `AddRabbitSubscriber`:
+#### Default usage
 
-```csharp
-var builder = Host.CreateApplicationBuilder(args);
-
-builder.Services.AddRabbitSubscriber<ConsumeService>("FooSecondQueueConsumer");
-```
-
-## Inject By Reading appsettings.json
-
-Since 0.1.3, inject RabbitProducer, RabbitConsumer by reading configurations from appsettings.json is available.
-
-To use this function, you should configre the **NanoRabbit Settings** in `appsettings.json`, here is an exmaple:
+According to [RabbitConfiguration](https://github.com/cgcel/NanoRabbit/wiki/Connection#RabbitConfiguration) predefined in NanoRabbit, we should add the config with the same format in appsettings.json:
 
 ```json
 {
-    "Logging": {
-        "LogLevel": {
-            "Default": "Debug",
-            "System": "Information",
-            "Microsoft": "Information"
-        }
-    },
-    "NanoRabbit":{
-        "Producers":[
-            {
-                "ProducerName": "FooFirstQueueProducer",
-                "HostName": "localhost",
-                "Port": 5672,
-                "UserName": "admin",
-                "Password": "admin",
-                "VirtualHost": "FooHost",
-                "ExchangeName": "amq.topic",
-                "RoutingKey": "FooFirstKey",
-                "Type": "topic",
-                "AutomaticRecoveryEnabled": true,
-                "Durable": true,
-                "AutoDelete": false,
-                "Arguments": null
-            },
-            {
-                "ProducerName": "BarFirstQueueProducer",
-                "HostName": "localhost",
-                "Port": 5672,
-                "UserName": "admin",
-                "Password": "admin",
-                "VirtualHost": "BarHost",
-                "ExchangeName": "amq.direct",
-                "RoutingKey": "BarFirstKey",
-                "Type": "direct",
-                "AutomaticRecoveryEnabled": true,
-                "Durable": true,
-                "AutoDelete": false,
-                "Arguments": null
-            }
-        ],
-        "Consumers":[
-            {
-                "ConsumerName": "FooFirstQueueConsumer",
-                "HostName": "localhost",
-                "Port": 5672,
-                "UserName": "admin",
-                "Password": "admin",
-                "VirtualHost": "FooHost",
-                "QueueName": "FooFirstQueue",
-                "AutomaticRecoveryEnabled": true
-            },
-            {
-                "ConsumerName": "BarFirstQueueConsumer",
-                "HostName": "localhost",
-                "Port": 5672,
-                "UserName": "admin",
-                "Password": "admin",
-                "VirtualHost": "BarHost",
-                "QueueName": "BarFirstQueue",
-                "AutomaticRecoveryEnabled": true
-            }
-        ]
+  "Logging": {
+    "LogLevel": {
+      "Default": "Debug",
+      "System": "Information",
+      "Microsoft": "Information"
     }
+  },
+  "RabbitConfiguration": {
+    "HostName": "localhost",
+    "Port": 5672,
+    "UserName": "admin",
+    "Password": "admin",
+    "VirtualHost": "/",
+
+    "Producers": [
+      {
+        "ProducerName": "FooProducer",
+        "ExchangeName": "amq.topic",
+        "RoutingKey": "foo.key",
+        "Type": "topic"
+      },
+      {
+        "ProducerName": "BarProducer",
+        "ExchangeName": "amq.direct",
+        "RoutingKey": "bar.key",
+        "Type": "direct"
+      }
+    ],
+    "Consumers": [
+      {
+        "ConsumerName": "FooConsumer",
+        "QueueName": "foo-queue"
+      },
+      {
+        "ConsumerName": "BarConsumer",
+        "QueueName": "bar-queue"
+      }
+    ]
+  }
 }
 ```
 
-Then, register `RabbitProducer` and `RabbitConsumer` by calling `AddRabbitProducerFromAppSettings` and `AddRabbitConsumerFromAppSettings`.
-
-### AddRabbitProducerFromAppSettings
+Add RabbitHelper in `Program.cs`:
 
 ```csharp
 var builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddRabbitProducerFromAppSettings(builder.Configuration);
+builder.Services.AddRabbitHelperFromAppSettings<FooConfiguration>(builder.Configuration)
+    .AddRabbitConsumer<FooQueueHandler>("FooConsumer")
+    .AddRabbitConsumer<BarQueueHandler>("BarConsumer");
 ```
 
-### AddRabbitConsumerFromAppSettings
+#### Multiple Connections
+
+You can register multiple connections by using new feature (AddKeyedSingleton), which is added from .NET 7 on.
+
+Define your own class that inherited RabbitConfiguration, for example:
+
+```csharp
+public class FooConfiguration : RabbitConfiguration { }
+public class BarConfiguration : RabbitConfiguration { }
+```
+
+Add the configs of RabbitMQ connections in appsettings.json:
+
+```json
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Debug",
+      "System": "Information",
+      "Microsoft": "Information"
+    }
+  },
+  "FooConfiguration": {
+    "HostName": "localhost",
+    "Port": 5672,
+    "UserName": "admin",
+    "Password": "admin",
+    "VirtualHost": "/",
+  },
+  "BarConfiguration": {
+    "HostName": "localhost",
+    "Port": 5672,
+    "UserName": "admin",
+    "Password": "admin",
+    "VirtualHost": "/",
+  }
+}
+```
+
+Add RabbitHelper in `Program.cs`:
 
 ```csharp
 var builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddRabbitConsumerFromAppSettings(builder.Configuration);
+builder.Services.AddRabbitHelperFromAppSettings<FooConfiguration>(builder.Configuration);
+builder.Services.AddRabbitHelperFromAppSettings<BarConfiguration>(builder.Configuration);
 ```
