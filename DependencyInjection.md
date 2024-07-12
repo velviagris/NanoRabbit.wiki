@@ -9,6 +9,7 @@
     - [Use RabbitHelper](#use-rabbithelper)
   - [NanoRabbit DependencyInjection (Adcanced)](#nanorabbit-dependencyinjection-adcanced)
     - [Add a Keyed Singleton RabbitHelper Service](#add-a-keyed-singleton-rabbithelper-service)
+      - [How to get service](#how-to-get-service)
     - [Add RabbitHelper from appsetting.json](#add-rabbithelper-from-appsettingjson)
       - [Default usage](#default-usage)
       - [Multiple Connections](#multiple-connections)
@@ -205,6 +206,35 @@ builder.Services.AddKeyedRabbitHelper("TestRabbitHelper", builder =>
 
 If you want to add RabbitConsumer to the Keyed RabbitHelper, you should use `AddKeyedRabbitConsumer<THandler>(this IServiceCollection services, string key, string consumerName, int consumers = 1)` function, with the same key configured in `AddKeyedRabbitHelper`.
 
+#### How to get service
+
+NanoRabbit provides a function (`GetRabbitHelper(this IServiceProvider serviceProvider, string key)`) to get `RabbitHelper` service by key, call it in your code:
+
+```csharp
+public class DefaultPublishService : BackgroundService
+{
+    private readonly ILogger<DefaultPublishService> _logger;
+    private readonly IRabbitHelper _rabbitHelper;
+
+    public DefaultPublishService(ILogger<DefaultPublishService> logger, IServiceProvider serviceProvider)
+    {
+        _logger = logger;
+        _rabbitHelper = serviceProvider.GetRabbitHelper("DefaultRabbitHelper");
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        _logger.LogInformation("Testing DefaultPublishService");
+
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            _rabbitHelper.Publish("FooProducer", "Hello from default publish service.");
+            await Task.Delay(1000, stoppingToken);
+        }
+    }
+}
+```
+
 ### Add RabbitHelper from appsetting.json
 
 There is a way to add RabbitHelper with less code in `Program.cs`, write your configs of NanoRabbit in `appsettings.json`, and inject RabbitHelper by calling `AddRabbitHelperFromAppSettings<TRabbitConfiguration>(this IServiceCollection services, IConfiguration configuration)`.
@@ -309,6 +339,8 @@ Add RabbitHelper in `Program.cs`:
 
 ```csharp
 var builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddRabbitHelperFromAppSettings<FooConfiguration>(builder.Configuration);
-builder.Services.AddRabbitHelperFromAppSettings<BarConfiguration>(builder.Configuration);
+builder.Services.AddKeyedRabbitHelperFromAppSettings<FooConfiguration>("FooConnection", builder.Configuration);
+builder.Services.AddKeyedRabbitHelperFromAppSettings<BarConfiguration>("BarConnection", builder.Configuration);
 ```
+
+To use your specified RabbitHelper, See [here](#how-to-get-service).
