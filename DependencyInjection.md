@@ -10,7 +10,7 @@
   - [NanoRabbit DependencyInjection (Adcanced)](#nanorabbit-dependencyinjection-adcanced)
     - [Add a Keyed Singleton RabbitHelper Service](#add-a-keyed-singleton-rabbithelper-service)
       - [How to get service](#how-to-get-service)
-    - [Add RabbitHelper from appsetting.json](#add-rabbithelper-from-appsettingjson)
+    - [Add RabbitHelper from appsettings.json](#add-rabbithelper-from-appsettingsjson)
       - [Default usage](#default-usage)
       - [Multiple Connections](#multiple-connections)
 
@@ -235,7 +235,7 @@ public class DefaultPublishService : BackgroundService
 }
 ```
 
-### Add RabbitHelper from appsetting.json
+### Add RabbitHelper from appsettings.json
 
 There is a way to add RabbitHelper with less code in `Program.cs`, write your configs of NanoRabbit in `appsettings.json`, and inject RabbitHelper by calling `AddRabbitHelperFromAppSettings<TRabbitConfiguration>(this IServiceCollection services, IConfiguration configuration)`.
 
