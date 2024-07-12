@@ -73,8 +73,8 @@ var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
 After adding producers in `RabbitHelper`, you can simply publish a message by calling `Publish<T>(string producerName, T message)`.
 
 ```csharp
-producer.Publish<string>("FooProducer", "Hello world from FooProducer!");
-producer.Publish<string>("BarProducer", "Hello world from BarProducer!");
+rabbitHelper.Publish<string>("FooProducer", "Hello world from FooProducer!");
+rabbitHelper.Publish<string>("BarProducer", "Hello world from BarProducer!");
 ```
 
 ### Simple Consume
