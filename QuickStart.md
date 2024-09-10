@@ -3,9 +3,9 @@
 - [Catalog](#catalog)
   - [Note](#note)
   - [How to use](#how-to-use)
-    - [Simple Publish](#simple-publish)
+    - [Simple Publish Messages](#simple-publish-messages)
       - [Multiple Producers](#multiple-producers)
-    - [Simple Consume](#simple-consume)
+    - [Simple Consume Messages](#simple-consume-messages)
       - [Multiple Consumers](#multiple-consumers)
   - [Recommend](#recommend)
 
@@ -22,7 +22,7 @@ Follow these steps to start using NanoRabbit:
 3. Setup Custom Consumer
 4. Add MessageHandler to Consumer
 
-### Simple Publish
+### Simple Publish Messages
 
 Register a RabbitMQ Producer in RabbitHelper by seting  `RabbitConfiguration`, and configure `Producers`.
 
@@ -37,7 +37,8 @@ var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
     Producers = new List<ProducerOptions> { new ProducerOptions {
             ProducerName = "FooProducer",
             ExchangeName = "amq.topic",
-            RoutingKey = "foo.key"
+            RoutingKey = "foo.key",
+            Type = ExchangeType.Topic
         }
     }
 });
@@ -59,15 +60,17 @@ var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
         new ProducerOptions {
             ProducerName = "FooProducer",
             ExchangeName = "amq.topic",
-            RoutingKey = "foo.key"
+            RoutingKey = "foo.key",
+            Type = ExchangeType.Topic
         },
         new ProducerOptions {
             ProducerName = "BarProducer",
             ExchangeName = "amq.direct",
-            RoutingKey = "bar.key"
+            RoutingKey = "bar.key",
+            Type = ExchangeType.Direct
         }
     }
-});
+}, logger);
 ```
 
 After adding producers in `RabbitHelper`, you can simply publish a message by calling `Publish<T>(string producerName, T message)`.
@@ -77,7 +80,13 @@ rabbitHelper.Publish<string>("FooProducer", "Hello world from FooProducer!");
 rabbitHelper.Publish<string>("BarProducer", "Hello world from BarProducer!");
 ```
 
-### Simple Consume
+Asynchronously publishing is also available:
+
+```csharp
+await rabbitHelper.PublishAsync<string>("FooProducer", "Hello from NanoRabbit");
+```
+
+### Simple Consume Messages
 
 Register a RabbitMQ Consumer in RabbitHelper by seting  `RabbitConfiguration`, and configure `Consumers`.
 
@@ -94,7 +103,7 @@ var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
             QueueName = "foo-queue"
         }
     }
-});
+}, logger);
 ```
 
 After adding consumers in `RabbitHelper`, you can simply handle a message by calling `AddConsumer(string consumerName, Action<string> onMessageReceived, int consumers = 1)`.

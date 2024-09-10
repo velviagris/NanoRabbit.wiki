@@ -40,7 +40,8 @@ When initiating a `RabbitHelper`, passing a `RabbitConfiguration` is required. Y
 |     UserName     |         String         |                                   RabbitMQ connection username, example: "guest"                                   |
 |     Password     |         String         |                                   RabbitMQ connection password, example: "guest"                                   |
 | UseAsyncConsumer |          Bool          | Use async-oriented consumer dispatcher. Only compatible with IAsyncBasicConsumer implementations., defaults: false |
-|  EnableLogging   |          Bool          |                                          Enable logging., defaults: true                                           |
+|      UseTLS      |       TLSConfig        |                                    Enable TLS Mode when conencting to RabbitMQ                                     |
+|  ConnectionName  |         String         |                                              Set a ClientProvidedName                                              |
 |    Producers     | List\<ProducerOptions> |                                               RabbitProducer configs                                               |
 |    Consumers     | List\<ConsumerOptions> |                                               RabbitConsumer configs                                               |
 
@@ -65,7 +66,8 @@ var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
     Producers = new List<ProducerOptions> { new ProducerOptions {
             ProducerName = "FooProducer",
             ExchangeName = "amq.topic",
-            RoutingKey = "foo.key"
+            RoutingKey = "foo.key",
+            Type = ExchangeType.Topic
         }
     },
     Consumers = new List<ConsumerOptions> { new ConsumerOptions {
@@ -87,7 +89,8 @@ var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
     Producers = new List<ProducerOptions> { new ProducerOptions {
             ProducerName = "FooProducer",
             ExchangeName = "amq.topic",
-            RoutingKey = "foo.key"
+            RoutingKey = "foo.key",
+            Type = ExchangeType.Topic
         }
     },
     Consumers = new List<ConsumerOptions> { new ConsumerOptions {
