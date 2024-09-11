@@ -10,6 +10,7 @@
     - [5. Consumer](#5-consumer)
     - [6. DependencyInjection](#6-dependencyinjection)
     - [7. Logging](#7-logging)
+    - [8. Official Client Functions implements](#8-official-client-functions-implements)
 
 ## Before All
 
@@ -46,3 +47,7 @@ Instroduce more details about NanoRabbit Dependency Injection.
 ### 7. [Logging](https://github.com/cgcel/NanoRabbit/wiki/Logging)
 
 Instroduce more details about NanoRabbit Logging.
+
+### 8. [Official Client Functions implements](https://github.com/cgcel/NanoRabbit/wiki/Official-Client-Functions-implements)
+
+Instroduce more details about the implements of RabbitMQ official .NET client.
