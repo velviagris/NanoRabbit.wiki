@@ -140,10 +140,11 @@ builder.Services.AddKeyedRabbitHelper("DefaultRabbitHelper", builder =>
         })
         .AddConsumerOption(consumer =>
         {
-            consumer.ConsumerName = "DefaultFooConsumer";
+            consumer.ConsumerName = "DefaultFooQueueConsumer";
             consumer.QueueName = "foo-queue";
+            consumer.HandlerName = nameof(DefaultFooConsumer);
         });
-}).AddKeyedRabbitConsumer<DefaultMessageHandler>("DefaultRabbitHelper", "DefaultFooConsumer");
+}).AddRabbitHandler<DefaultFooQueueConsumer>().AddKeyedRabbitConsumerService("DefaultRabbitHelper");
 
 builder.Services.AddKeyedRabbitHelper("TestRabbitHelper", builder =>
 {
@@ -163,8 +164,9 @@ builder.Services.AddKeyedRabbitHelper("TestRabbitHelper", builder =>
     {
         consumer.ConsumerName = "TestFooConsumer";
         consumer.QueueName = "foo-queue";
+        consumer.HandlerName = nameof(TestFooQueueConsumer);
     });
-}).AddKeyedRabbitConsumer<DefaultMessageHandler>("TestRabbitHelper", "TestFooConsumer");
+}).AddRabbitHandler<TestFooQueueConsumer>().AddKeyedRabbitConsumerService("TestRabbitHelper");
 
 ```
 

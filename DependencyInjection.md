@@ -54,6 +54,7 @@ builder.Services.AddRabbitHelper(builder =>
         {
             consumer.ConsumerName = "FooConsumer";
             consumer.QueueName = "foo-queue";
+            consumer.HandlerName = nameof(FooQueueHandler);
         });
 })
 
@@ -68,13 +69,15 @@ NanoRabbit provides a class named `DefaultMessageHandler`, which is a default im
 Sample code:
 
 ```csharp
-public class FooQueueHandler : DefaultMessageHandler
+public class FooQueueHandler : IMessageHandler
 {
-    public override void HandleMessage(string message)
+    public bool HandleMessage(byte[] messageBody, string? routingKey = null, string? correlationId = null)
     {
+        var message = Encoding.UTF8.GetString(messageBody);
         Console.WriteLine($"[x] Received from foo-queue: {message}");
         Task.Delay(1000).Wait();
         Console.WriteLine("[x] Done");
+        return true;
     }
 }
 ```
@@ -82,27 +85,8 @@ public class FooQueueHandler : DefaultMessageHandler
 Then we could add a RabbitConsumer to RabbitHelper:
 
 ```csharp
-builder.Services.AddRabbitHelper(builder =>
-{
-    builder.SetHostName("localhost")
-        .SetPort(5672)
-        .SetVirtualHost("/")
-        .SetUserName("admin")
-        .SetPassword("admin")
-        .AddProducerOption(producer =>
-        {
-            producer.ProducerName = "FooProducer";
-            producer.ExchangeName = "amq.topic";
-            producer.RoutingKey = "foo.key";
-            producer.Type = ExchangeType.Topic;
-        })
-        .AddConsumerOption(consumer =>
-        {
-            consumer.ConsumerName = "FooConsumer";
-            consumer.QueueName = "foo-queue";
-        });
-})
-.AddRabbitConsumer<FooQueueHandler>("FooConsumer", consumers: 1)
+builder.Services.AddRabbitHandler<FooQueueHandler>()
+.AddRabbitConsumerService();
 ```
 
 After that, build the host and run, and we can start to subscribe the queue.
@@ -179,8 +163,9 @@ builder.Services.AddKeyedRabbitHelper("DefaultRabbitHelper", builder =>
         {
             consumer.ConsumerName = "DefaultFooConsumer";
             consumer.QueueName = "foo-queue";
+            consumer.HandlerName = nameof(DefaultFooConsumer);
         });
-}).AddKeyedRabbitConsumer<DefaultMessageHandler>("DefaultRabbitHelper", "DefaultFooConsumer");
+}).AddRabbitHandler<DefaultFooQueueConsumer>().AddKeyedRabbitConsumerService("DefaultRabbitHelper");
 
 builder.Services.AddKeyedRabbitHelper("TestRabbitHelper", builder =>
 {
@@ -200,11 +185,12 @@ builder.Services.AddKeyedRabbitHelper("TestRabbitHelper", builder =>
     {
         consumer.ConsumerName = "TestFooConsumer";
         consumer.QueueName = "foo-queue";
+        consumer.HandlerName = nameof(TestFooQueueConsumer);
     });
-}).AddKeyedRabbitConsumer<DefaultMessageHandler>("TestRabbitHelper", "TestFooConsumer");
+}).AddRabbitHandler<TestFooQueueConsumer>().AddKeyedRabbitConsumerService("TestRabbitHelper");
 ```
 
-If you want to add RabbitConsumer to the Keyed RabbitHelper, you should use `AddKeyedRabbitConsumer<THandler>(this IServiceCollection services, string key, string consumerName, int consumers = 1)` function, with the same key configured in `AddKeyedRabbitHelper`.
+If you want to add RabbitConsumer to the Keyed RabbitHelper, you should use `AddRabbitHandler<THandler>(this IServiceCollection services)` function, the handler should name as the same with HandlerName in ConsumerOptions.
 
 #### How to get service
 
@@ -276,11 +262,15 @@ According to [RabbitConfiguration](https://github.com/cgcel/NanoRabbit/wiki/Conn
     "Consumers": [
       {
         "ConsumerName": "FooConsumer",
-        "QueueName": "foo-queue"
+        "QueueName": "foo-queue",
+        "PrefetchCount": 3,
+        "HandlerName": "FooQueueHandler"
       },
       {
         "ConsumerName": "BarConsumer",
-        "QueueName": "bar-queue"
+        "QueueName": "bar-queue",
+        "PrefetchCount": 2,
+        "HandlerName": "BarQueueHandler"
       }
     ]
   }
@@ -292,8 +282,9 @@ Add RabbitHelper in `Program.cs`:
 ```csharp
 var builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddRabbitHelperFromAppSettings<FooConfiguration>(builder.Configuration)
-    .AddRabbitConsumer<FooQueueHandler>("FooConsumer")
-    .AddRabbitConsumer<BarQueueHandler>("BarConsumer");
+    .AddRabbitConsumer<FooQueueHandler>()
+    .AddRabbitConsumer<BarQueueHandler>()
+    .AddRabbitConsumerServiceFromAppSettings<FooConfiguration>(builder.Configuration);
 ```
 
 #### Multiple Connections
