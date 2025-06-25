@@ -16,7 +16,9 @@
 
 Welcome to NanoRabbit Wiki, check the catalogs below!
 
-**NanoRabbit doesn't have a plan to support the RabbitMQ management API, so please create all the vhosts, exchanges, queues and configure all of them manually.**
+**It's recommend to create all the vhosts, exchanges, queues and configure all of them manually.**
+
+> From RabbitMQ.Client 7.0.0 (NanoRabbit 0.3.0) on, synchronously functions are not suppoerted.
 
 ## Tutorials
 

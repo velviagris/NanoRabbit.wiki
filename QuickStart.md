@@ -27,7 +27,17 @@ Follow these steps to start using NanoRabbit:
 Register a RabbitMQ Producer in RabbitHelper by seting  `RabbitConfiguration`, and configure `Producers`.
 
 ```csharp
-var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
+using NanoRabbit;
+using NanoRabbit.Connection;
+
+var loggerFactory = LoggerFactory.Create(builder =>
+{
+    builder.AddConsole();
+});
+
+var logger = loggerFactory.CreateLogger("RabbitHelper");
+
+var rabbitHelper = await RabbitHelper.CreateAsync(rabbitConfig: new RabbitConfiguration
 {
     HostName = "localhost",
     Port = 5672,
@@ -39,9 +49,9 @@ var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
             ExchangeName = "amq.topic",
             RoutingKey = "foo.key",
             Type = ExchangeType.Topic
-        }
+        } 
     }
-});
+}, logger);
 ```
 
 #### Multiple Producers
@@ -49,7 +59,17 @@ var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
 Adding more than one producers is available:
 
 ```csharp
-var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
+using NanoRabbit;
+using NanoRabbit.Connection;
+
+var loggerFactory = LoggerFactory.Create(builder =>
+{
+    builder.AddConsole();
+});
+
+var logger = loggerFactory.CreateLogger("RabbitHelper");
+
+var rabbitHelper = await RabbitHelper.CreateAsync(rabbitConfig: new RabbitConfiguration
 {
     HostName = "localhost",
     Port = 5672,
@@ -73,17 +93,11 @@ var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
 }, logger);
 ```
 
-After adding producers in `RabbitHelper`, you can simply publish a message by calling `Publish<T>(string producerName, T message)`.
+After adding producers in `RabbitHelper`, you can simply publish a message by calling `PublishAsync<T>(string producerName, T message)`.
 
 ```csharp
-rabbitHelper.Publish<string>("FooProducer", "Hello world from FooProducer!");
-rabbitHelper.Publish<string>("BarProducer", "Hello world from BarProducer!");
-```
-
-Asynchronously publishing is also available:
-
-```csharp
-await rabbitHelper.PublishAsync<string>("FooProducer", "Hello from NanoRabbit");
+await rabbitHelper.PublishAsync<string>("FooProducer", "Hello world from FooProducer!");
+await rabbitHelper.PublishAsync<string>("BarProducer", "Hello world from BarProducer!");
 ```
 
 ### Simple Consume Messages
@@ -91,7 +105,17 @@ await rabbitHelper.PublishAsync<string>("FooProducer", "Hello from NanoRabbit");
 Register a RabbitMQ Consumer in RabbitHelper by seting  `RabbitConfiguration`, and configure `Consumers`.
 
 ```csharp
-var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
+using NanoRabbit;
+using NanoRabbit.Connection;
+
+var loggerFactory = LoggerFactory.Create(builder =>
+{
+    builder.AddConsole();
+});
+
+var logger = loggerFactory.CreateLogger("RabbitHelper");
+
+var rabbitHelper = await RabbitHelper.CreateAsync(rabbitConfig: new RabbitConfiguration
 {
     HostName = "localhost",
     Port = 5672,
@@ -106,12 +130,12 @@ var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
 }, logger);
 ```
 
-After adding consumers in `RabbitHelper`, you can simply handle a message by calling `AddConsumer(string consumerName, Action<string> onMessageReceived, int consumers = 1)`.
+After adding consumers in `RabbitHelper`, you can simply handle a message by calling `AddConsumerAsync(string consumerName, Action<string> onMessageReceived, int consumers = 1)`.
 
 ```csharp
 while (true)
 {
-    rabbitHelper.AddConsumer("FooConsumer", message =>
+    rabbitHelper.AddConsumerAsync("FooConsumer", message =>
     {
         Console.WriteLine(message);
     });
@@ -123,7 +147,17 @@ while (true)
 Adding more than one consumers is available:
 
 ```csharp
-var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
+using NanoRabbit;
+using NanoRabbit.Connection;
+
+var loggerFactory = LoggerFactory.Create(builder =>
+{
+    builder.AddConsole();
+});
+
+var logger = loggerFactory.CreateLogger("RabbitHelper");
+
+var rabbitHelper = await RabbitHelper.CreateAsync(rabbitConfig: new RabbitConfiguration
 {
     HostName = "localhost",
     Port = 5672,

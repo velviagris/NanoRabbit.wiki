@@ -4,11 +4,11 @@
   - [Description](#description)
   - [Support functions](#support-functions)
   - [Usage](#usage)
-    - [ExchangeDeclare](#exchangedeclare)
-    - [QueueDeclare](#queuedeclare)
-    - [QueueBind](#queuebind)
-    - [QueueDelete](#queuedelete)
-    - [QueuePurge](#queuepurge)
+    - [ExchangeDeclareAsync](#exchangedeclareasync)
+    - [QueueDeclareAsync](#queuedeclareasync)
+    - [QueueBindAsync](#queuebindasync)
+    - [QueueDeleteAsync](#queuedeleteasync)
+    - [QueuePurgeAsync](#queuepurgeasync)
 
 ## Description
 
@@ -16,20 +16,20 @@ NanoRabbit implements most of the functions of RabbitMQ.Client.
 
 ## Support functions
 
-- ExchangeDeclare
-- QueueDeclare
-- QueueBind
-- QueueDelete
-- QueuePurge
+- ExchangeDeclareAsync
+- QueueDeclareAsync
+- QueueBindAsync
+- QueueDeleteAsync
+- QueuePurgeAsync
 
 ## Usage
 
-### ExchangeDeclare
+### ExchangeDeclareAsync
 
-### QueueDeclare
+### QueueDeclareAsync
 
-### QueueBind
+### QueueBindAsync
 
-### QueueDelete
+### QueueDeleteAsync
 
-### QueuePurge
+### QueuePurgeAsync

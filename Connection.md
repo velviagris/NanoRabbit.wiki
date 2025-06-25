@@ -29,21 +29,20 @@ Connecting to RabbitMQ, use `RabbitHelper(RabbitConfiguration rabbitConfig, ILog
 
 ### RabbitConfiguration
 
-When initiating a `RabbitHelper`, passing a `RabbitConfiguration` is required. You are able to set these params below to setup `RabbitConfiguration`. You could connect to RabbitMQ by using *Uri*, or setup *HostName, Port, VirtualHost, UserName, Password* manually.
+When initiating a `RabbitHelper`, passing a `RabbitConfiguration` is required. You are able to set these params below to setup `RabbitConfiguration`. You could connect to RabbitMQ by using _Uri_, or setup _HostName, Port, VirtualHost, UserName, Password_ manually.
 
-|      Param       |          Type          |                                                    Description                                                     |
-| :--------------: | :--------------------: | :----------------------------------------------------------------------------------------------------------------: |
-|       Uri        |         String         |                       RabbitMQ connection Uri, example: "amqp://guest:guest@localhost:5672/"                       |
-|     HostName     |         String         |                                      RabbitMQ host name, example: "localhost"                                      |
-|       Port       |          Int           |                                         RabbitMQ amqp port, example: 5672                                          |
-|   VirtualHost    |         String         |                                   RabbitMQ connection virtual host, example: "/"                                   |
-|     UserName     |         String         |                                   RabbitMQ connection username, example: "guest"                                   |
-|     Password     |         String         |                                   RabbitMQ connection password, example: "guest"                                   |
-| UseAsyncConsumer |          Bool          | Use async-oriented consumer dispatcher. Only compatible with IAsyncBasicConsumer implementations., defaults: false |
-|      UseTLS      |       TLSConfig        |                                    Enable TLS Mode when conencting to RabbitMQ                                     |
-|  ConnectionName  |         String         |                                              Set a ClientProvidedName                                              |
-|    Producers     | List\<ProducerOptions> |                                               RabbitProducer configs                                               |
-|    Consumers     | List\<ConsumerOptions> |                                               RabbitConsumer configs                                               |
+|     Param      |          Type          |                              Description                               |
+| :------------: | :--------------------: | :--------------------------------------------------------------------: |
+|      Uri       |         String         | RabbitMQ connection Uri, example: "amqp://guest:guest@localhost:5672/" |
+|    HostName    |         String         |                RabbitMQ host name, example: "localhost"                |
+|      Port      |          Int           |                   RabbitMQ amqp port, example: 5672                    |
+|  VirtualHost   |         String         |             RabbitMQ connection virtual host, example: "/"             |
+|    UserName    |         String         |             RabbitMQ connection username, example: "guest"             |
+|    Password    |         String         |             RabbitMQ connection password, example: "guest"             |
+|   TLSConfig    |       TLSConfig        |              Enable TLS Mode when conencting to RabbitMQ               |
+| ConnectionName |         String         |                        Set a ClientProvidedName                        |
+|   Producers    | List\<ProducerOptions> |                         RabbitProducer configs                         |
+|   Consumers    | List\<ConsumerOptions> |                         RabbitConsumer configs                         |
 
 ## Register a Connection
 
@@ -56,26 +55,36 @@ When instantiating RabbitMQ Connection, it's necessary to setup `RabbitHelper`.
 #### Normal Usage
 
 ```csharp
-var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
+var logger = loggerFactory.CreateLogger("RabbitHelper");
+
+var rabbitConfig = new RabbitConfiguration
 {
     HostName = "localhost",
     Port = 5672,
     VirtualHost = "/",
     UserName = "admin",
     Password = "admin",
-    Producers = new List<ProducerOptions> { new ProducerOptions {
+    Producers = new List<ProducerOptions>
+    {
+        new ProducerOptions
+        {
             ProducerName = "FooProducer",
             ExchangeName = "amq.topic",
             RoutingKey = "foo.key",
             Type = ExchangeType.Topic
         }
     },
-    Consumers = new List<ConsumerOptions> { new ConsumerOptions {
-            ConsumerName= "FooConsumer",
+    Consumers = new List<ConsumerOptions>
+    {
+        new ConsumerOptions
+        {
+            ConsumerName = "FooConsumer",
             QueueName = "foo-queue"
         }
     }
-});
+};
+
+var rabbitHelper = await RabbitHelper.CreateAsync(rabbitConfig, logger);
 ```
 
 #### Using Uri
@@ -83,7 +92,8 @@ var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
 Connect to RabbitMQ by using [AMQP URI](https://www.rabbitmq.com/dotnet-api-guide.html#endpoints-list), for example:
 
 ```csharp
-var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
+var logger = Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance;
+var rabbitHelper = await RabbitHelper.CreateAsync(rabbitConfig: new RabbitConfiguration
 {
     Uri = "amqp://guest:guest@localhost:5672/",
     Producers = new List<ProducerOptions> { new ProducerOptions {
@@ -98,7 +108,7 @@ var rabbitHelper = new RabbitHelper(rabbitConfig: new RabbitConfiguration
             QueueName = "foo-queue"
         }
     }
-});
+}, logger);
 ```
 
 The code above shows how to connect to RabbitMQ by URI with the params below:

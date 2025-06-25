@@ -64,20 +64,19 @@ builder.Services.AddRabbitHelper(builder =>
 
 As the sample code [above](#rabbithelper-injection), we added a consumer option, so we have to add a `RabbitConsumer` to RabbitHelper to use the consumer option.
 
-NanoRabbit provides a class named `DefaultMessageHandler`, which is a default implementation of IMessageHandler, you can simply inherit it and override the `HandleMessage(string message)` to handle the messages in queue.
+NanoRabbit provides a class named `DefaultAsyncMessageHandler`, which is a default implementation of IMessageHandler, you can simply inherit it and override the `HandleMessageAsync(string message)` to handle the messages in queue.
 
 Sample code:
 
 ```csharp
-public class FooQueueHandler : IMessageHandler
+public class FooQueueHandler : IAsyncMessageHandler
 {
-    public bool HandleMessage(byte[] messageBody, string? routingKey = null, string? correlationId = null)
+    public async Task HandleMessageAsync(byte[] messageBody, string? routingKey = null, string? correlationId = null)
     {
         var message = Encoding.UTF8.GetString(messageBody);
         Console.WriteLine($"[x] Received from foo-queue: {message}");
-        Task.Delay(1000).Wait();
+        await Task.Delay(1000);
         Console.WriteLine("[x] Done");
-        return true;
     }
 }
 ```
@@ -118,7 +117,7 @@ public class PublishService : BackgroundService
 
         while (!stoppingToken.IsCancellationRequested)
         {
-            _rabbitHelper.Publish("FooProducer", "Hello from FooProducer.");
+            await _rabbitHelper.PublishAsync("FooProducer", "Hello from FooProducer.");
             await Task.Delay(1000, stoppingToken);
         }
     }
@@ -214,7 +213,7 @@ public class DefaultPublishService : BackgroundService
 
         while (!stoppingToken.IsCancellationRequested)
         {
-            _rabbitHelper.Publish("FooProducer", "Hello from default publish service.");
+            await _rabbitHelper.PublishAsync("FooProducer", "Hello from default publish service.");
             await Task.Delay(1000, stoppingToken);
         }
     }
