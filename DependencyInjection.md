@@ -226,7 +226,7 @@ There is a way to add RabbitHelper with less code in `Program.cs`, write your co
 
 #### Default usage
 
-According to [RabbitConfiguration](https://github.com/cgcel/NanoRabbit/wiki/Connection#RabbitConfiguration) predefined in NanoRabbit, we should add the config with the same format in appsettings.json:
+According to [RabbitConfiguration](https://github.com/velviagris/NanoRabbit/wiki/Connection#RabbitConfiguration) predefined in NanoRabbit, we should add the config with the same format in appsettings.json:
 
 ```json
 {

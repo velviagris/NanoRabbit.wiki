@@ -1,2 +1,2 @@
 ---
-![](https://raw.githubusercontent.com/cgcel/NanoRabbit/master/Img/logo.png)
+![](https://raw.githubusercontent.com/velviagris/NanoRabbit/master/Img/logo.png)

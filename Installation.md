@@ -24,7 +24,7 @@ Refer to Microsoft's [document](https://learn.microsoft.com/en-us/nuget/consume-
 
 #### Local Install
 
-1. Download the `NanoRabbit.x.x.x.nupkg` at [releases page](https://github.com/cgcel/NanoRabbit/releases).
+1. Download the `NanoRabbit.x.x.x.nupkg` at [releases page](https://github.com/velviagris/NanoRabbit/releases).
 2. Open Visual Studio, setup the [Package sources](https://learn.microsoft.com/en-us/nuget/consume-packages/install-use-packages-visual-studio#package-sources), create a Package source and set `Source` as the path to .nupkg file.
 3. Search NanoRabbit at Package source and install.
 
@@ -46,4 +46,4 @@ More details at [Microsoft Nuget Document](https://learn.microsoft.com/en-us/nug
 
 ## Recommend
 
-- [QuickStart](https://github.com/cgcel/NanoRabbit/wiki/QuickStart)
+- [QuickStart](https://github.com/velviagris/NanoRabbit/wiki/QuickStart)

@@ -2,7 +2,6 @@
 
 - [Catalog](#catalog)
   - [Description](#description)
-  - [Before Use](#before-use)
   - [Classes Definition](#classes-definition)
     - [RabbitConfiguration](#rabbitconfiguration)
   - [Register a Connection](#register-a-connection)
@@ -16,10 +15,6 @@
 ## Description
 
 To use NanoRabbit, you should register a RabbitMQ Connection, then publish or receive messages is available.
-
-## Before Use
-
-> NanoRabbit is a Simple .NET API of RabbitMQ, which is not including the management API of RabbitMQ, so you should deploy your own RabbitMQ and configure all the Users, Virtual Hosts, Exchanges, Queues before you start using NanoRabbit.
 
 ## Classes Definition
 
@@ -123,7 +118,7 @@ The code above shows how to connect to RabbitMQ by URI with the params below:
 
 #### Note
 
-> In general, a RabbitMQ Connection can be used to send or receive data, so it is neccessary to continue configuring `RabbitProducer` or `RabbitConsumer`, See [Producer](https://github.com/cgcel/NanoRabbit/wiki/Producer) or [Consumer](https://github.com/cgcel/NanoRabbit/wiki/Consumer) for more usage of publishing and receiving messages.
+> In general, a RabbitMQ Connection can be used to send or receive data, so it is neccessary to continue configuring `RabbitProducer` or `RabbitConsumer`, See [Producer](https://github.com/velviagris/NanoRabbit/wiki/Producer) or [Consumer](https://github.com/velviagris/NanoRabbit/wiki/Consumer) for more usage of publishing and receiving messages.
 
 ### Register Multiple Connections
 
@@ -182,5 +177,5 @@ builder.Services.AddKeyedRabbitHelper("TestRabbitHelper", builder =>
 
 ## Recommend
 
-- [Producer](https://github.com/cgcel/NanoRabbit/wiki/Producer)
-- [IRabbitPool DependencyInjection](https://github.com/cgcel/NanoRabbit/wiki/DependencyInjection#required-irabbitpool-dependencyinjection)
+- [Producer](https://github.com/velviagris/NanoRabbit/wiki/Producer)
+- [IRabbitPool DependencyInjection](https://github.com/velviagris/NanoRabbit/wiki/DependencyInjection#required-irabbitpool-dependencyinjection)
